@@ -1,0 +1,27 @@
+[
+  {
+    "name": "Cornbread Muffin",
+    "price": 3.00,
+    "points": 500
+  },
+  {
+    "name": "Tater Tots",
+    "price": 5.00,
+    "points": 1000
+  },
+  {
+    "name": "Cookie",
+    "price": 5.00,
+    "points": 1500
+  },
+  {
+    "name": "Single Order Tenders (7 ct.)",
+    "price": 11.00,
+    "points": 3000
+  },
+  {
+    "name": "$15",
+    "price": 15.00,
+    "points": 5000
+  }
+]

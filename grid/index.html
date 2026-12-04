@@ -1,0 +1,1380 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <link rel="icon" href="../images/romero.ico" type="image/x-icon" />
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Grid Overlay</title>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="../tools.css" />
+    <style>
+        /* Self contained base so the tool previews without tools.css, full width because the viewer is the focus. */
+        body {
+            max-width: 1200px;
+            font-family: "JetBrains Mono", monospace;
+            background-color: #121212;
+            color: #e0e0e0;
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 10px;
+        }
+
+        .home-link {
+            color: #666;
+            font-size: 14px;
+            text-decoration: none;
+        }
+
+        .home-link:hover {
+            color: #999;
+        }
+
+        h1 {
+            margin: 0;
+        }
+
+        p.lede {
+            color: #b0b0b0;
+            margin: 0 0 16px;
+        }
+
+        button {
+            padding: 7px 13px;
+            background-color: #244444;
+            color: #e0e0e0;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-family: "JetBrains Mono", monospace;
+            transition: background-color 0.2s ease;
+        }
+
+        button:hover:not(:disabled) {
+            background-color: #255555;
+        }
+
+        button:disabled {
+            background-color: #2a2a2a;
+            color: #5a5a5a;
+            cursor: not-allowed;
+        }
+
+        input[type="number"],
+        select {
+            background-color: #1e1e1e;
+            color: #e0e0e0;
+            border: 1px solid #3d3d3d;
+            border-radius: 4px;
+            padding: 5px;
+            font-family: "JetBrains Mono", monospace;
+        }
+
+        input[type="number"] {
+            width: 72px;
+        }
+
+        input[type="color"] {
+            width: 34px;
+            height: 26px;
+            padding: 0 2px;
+            background-color: #1e1e1e;
+            border: 1px solid #3d3d3d;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        label {
+            color: #b0b0b0;
+            font-size: 13px;
+        }
+
+        input[type="range"] {
+            accent-color: #4cafac;
+            vertical-align: middle;
+        }
+
+        input[type="checkbox"] {
+            accent-color: #4cafac;
+        }
+
+        .panel {
+            border: 1px solid #2e2e2e;
+            border-radius: 6px;
+            padding: 12px 14px;
+            margin-bottom: 14px;
+            background-color: #171717;
+        }
+
+        .panel h2 {
+            margin: 0 0 10px;
+            font-size: 14px;
+            color: #80cccc;
+            font-weight: normal;
+            letter-spacing: 0.5px;
+        }
+
+        .panel-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .panel-head h2 {
+            margin: 0 0 10px;
+        }
+
+        button.collapse-btn {
+            background-color: transparent;
+            color: #80cccc;
+            font-size: 12px;
+            line-height: 1;
+            padding: 2px 6px;
+            margin: 0 0 10px;
+        }
+
+        button.collapse-btn:hover:not(:disabled) {
+            background-color: #244444;
+            color: #c8f0f0;
+        }
+
+        .collapse-btn span {
+            display: inline-block;
+            transition: transform 0.12s ease;
+        }
+
+        .panel.collapsed .panel-head h2,
+        .panel.collapsed .collapse-btn {
+            margin-bottom: 0;
+        }
+
+        .panel.collapsed .collapse-btn span {
+            transform: rotate(-90deg);
+        }
+
+        .panel.collapsed .panel-body {
+            display: none;
+        }
+
+        .row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px 16px;
+            align-items: center;
+        }
+
+        .row+.row {
+            margin-top: 10px;
+        }
+
+        .field.inline {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .seg {
+            display: inline-flex;
+            border: 1px solid #3d3d3d;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .seg button {
+            border-radius: 0;
+            background-color: #1e1e1e;
+            padding: 6px 12px;
+        }
+
+        .seg button.active {
+            background-color: #1a6660;
+            color: #d8fffb;
+        }
+
+        #dropzone {
+            border: 2px dashed #3d3d3d;
+            border-radius: 8px;
+            padding: 48px 20px;
+            text-align: center;
+            color: #888;
+            cursor: pointer;
+            transition:
+                border-color 0.2s,
+                color 0.2s;
+        }
+
+        #dropzone.hover {
+            border-color: #4cafac;
+            color: #cfeeec;
+        }
+
+        #dropzone strong {
+            color: #80cccc;
+        }
+
+        #viewWrap {
+            position: relative;
+            border: 1px solid #2e2e2e;
+            border-radius: 6px;
+            overflow: hidden;
+            background: repeating-conic-gradient(#1a1a1a 0% 25%, #161616 0% 50%) 0 / 16px 16px;
+        }
+
+        #view {
+            display: block;
+            touch-action: none;
+            cursor: grab;
+        }
+
+        #view.move {
+            cursor: move;
+        }
+
+        #view.cal {
+            cursor: crosshair;
+        }
+
+        #view.panning {
+            cursor: grabbing;
+        }
+
+        .stat {
+            font-size: 13px;
+            color: #9a9a9a;
+            margin: 8px 2px;
+            min-height: 18px;
+        }
+
+        .ok {
+            color: #84c573;
+        }
+
+        .warn {
+            color: #f6aa09;
+        }
+
+        .help {
+            color: #909090;
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        .help strong {
+            color: #c8c8c8;
+        }
+
+        .kbd {
+            color: #80cccc;
+        }
+
+        hr {
+            border: none;
+            border-top: 1px solid #2e2e2e;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="header-top">
+        <h1>Grid Overlay</h1>
+        <a href="https://localhost.beer" class="home-link">&larr; home</a>
+    </div>
+    <p class="lede">
+        Lay an adjustable grid over an image to check alignment, count blocks, or
+        measure a non-integer upscale. Size, position, rotation and style are all
+        adjustable.
+    </p>
+
+    <div id="dropzone">
+        <p>
+            <strong>Drop an image here</strong>, click to browse, or paste from the
+            clipboard.
+        </p>
+        <input type="file" id="fileInput" accept="image/*" hidden />
+    </div>
+
+    <div id="tool" hidden>
+        <div class="panel">
+            <h2>view</h2>
+            <div class="row">
+                <div class="field inline">
+                    <label>mode</label>
+                    <div class="seg" id="modeSeg">
+                        <button data-mode="pan" class="active">pan</button>
+                        <button data-mode="move">move grid</button>
+                        <button data-mode="cal">calibrate</button>
+                    </div>
+                </div>
+                <div class="field inline">
+                    <label for="zoom">zoom</label>
+                    <input type="range" id="zoom" min="-4" max="6" step="0.05" value="3" style="width: 160px" />
+                    <span id="zoomVal" style="color: #80cccc; min-width: 52px">8x</span>
+                    <button id="fitBtn">Fit</button>
+                    <button id="oneBtn">1:1</button>
+                </div>
+                <button id="newImageBtn">Load different</button>
+            </div>
+            <div class="row">
+                <div class="field inline">
+                    <input type="checkbox" id="showImg" checked />
+                    <label for="showImg">show image</label>
+                </div>
+                <div class="field inline">
+                    <label for="imgAlpha">image opacity</label>
+                    <input type="range" id="imgAlpha" min="0" max="1" step="0.05" value="1" style="width: 110px" />
+                </div>
+                <div class="field inline">
+                    <input type="checkbox" id="smooth" />
+                    <label for="smooth">smooth scaling</label>
+                </div>
+                <div class="field inline">
+                    <input type="checkbox" id="hoverCell" checked />
+                    <label for="hoverCell">highlight hovered cell</label>
+                </div>
+            </div>
+        </div>
+
+        <div class="panel" id="gridPanel">
+            <div class="panel-head">
+                <h2>grid</h2>
+                <button class="collapse-btn" data-collapse="gridPanel" aria-expanded="true"
+                    aria-controls="gridPanelBody" title="Collapse">
+                    <span>&#9660;</span>
+                </button>
+            </div>
+            <div class="panel-body" id="gridPanelBody">
+                <div class="row">
+                    <div class="field inline">
+                        <input type="checkbox" id="showGrid" checked />
+                        <label for="showGrid">show grid</label>
+                    </div>
+                    <div class="field inline">
+                        <label for="cellW">cell</label>
+                        <input type="number" id="cellW" min="0.25" step="any" value="8" />
+                        <label for="cellH">&times;</label>
+                        <input type="number" id="cellH" min="0.25" step="any" value="8" />
+                        <label>px</label>
+                    </div>
+                    <div class="field inline">
+                        <input type="checkbox" id="linkSize" checked />
+                        <label for="linkSize">square</label>
+                    </div>
+                    <div class="field inline">
+                        <label for="offX">offset x</label>
+                        <input type="number" id="offX" step="any" value="0" />
+                        <label for="offY">y</label>
+                        <input type="number" id="offY" step="any" value="0" />
+                    </div>
+                    <div class="field inline">
+                        <input type="checkbox" id="snapPx" checked />
+                        <label for="snapPx">snap drags to whole px</label>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="field inline">
+                        <label for="angle">rotation</label>
+                        <input type="number" id="angle" step="any" value="0" />
+                        <label>&deg;</label>
+                    </div>
+                    <div class="field inline">
+                        <label for="majorEvery">major line every</label>
+                        <input type="number" id="majorEvery" min="0" step="1" value="0" style="width: 56px" />
+                        <label>cells (0 = off)</label>
+                    </div>
+                    <div class="field inline">
+                        <label for="divCols">divide image into</label>
+                        <input type="number" id="divCols" min="1" step="1" value="16" style="width: 56px" />
+                        <label for="divRows">&times;</label>
+                        <input type="number" id="divRows" min="1" step="1" value="16" style="width: 56px" />
+                        <button id="divBtn">Apply</button>
+                    </div>
+                    <button id="resetGridBtn">Reset grid</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="panel" id="stylePanel">
+            <div class="panel-head">
+                <h2>style</h2>
+                <button class="collapse-btn" data-collapse="stylePanel" aria-expanded="true"
+                    aria-controls="stylePanelBody" title="Collapse">
+                    <span>&#9660;</span>
+                </button>
+            </div>
+            <div class="panel-body" id="stylePanelBody">
+                <div class="row">
+                    <div class="field inline">
+                        <label for="minorColor">line</label>
+                        <input type="color" id="minorColor" value="#4cafac" />
+                        <input type="number" id="lineW" min="0.5" max="16" step="0.5" value="1" style="width: 56px" />
+                        <label>px</label>
+                    </div>
+                    <div class="field inline">
+                        <label for="majorColor">major</label>
+                        <input type="color" id="majorColor" value="#f6aa09" />
+                        <input type="number" id="majorW" min="0.5" max="16" step="0.5" value="2" style="width: 56px" />
+                        <label>px</label>
+                    </div>
+                    <div class="field inline">
+                        <label for="gridAlpha">opacity</label>
+                        <input type="range" id="gridAlpha" min="0.05" max="1" step="0.05" value="0.85"
+                            style="width: 110px" />
+                    </div>
+                    <div class="field inline">
+                        <label for="blend">blend</label>
+                        <select id="blend">
+                            <option value="source-over">normal</option>
+                            <option value="difference">difference</option>
+                            <option value="exclusion">exclusion</option>
+                            <option value="multiply">multiply</option>
+                            <option value="screen">screen</option>
+                        </select>
+                    </div>
+                    <div class="field inline">
+                        <input type="checkbox" id="dashed" />
+                        <label for="dashed">dashed</label>
+                    </div>
+                    <div class="field inline">
+                        <input type="checkbox" id="clipImg" checked />
+                        <label for="clipImg">clip to image</label>
+                    </div>
+                </div>
+                <p class="help" style="margin: 10px 0 0">
+                    Widths are in screen pixels, so lines stay the same thickness at any
+                    zoom. <strong>Difference</strong> blend with a white line stays
+                    visible on any colors.
+                </p>
+            </div>
+        </div>
+
+        <div class="panel" id="calPanel">
+            <div class="panel-head">
+                <h2>calibrate</h2>
+                <button class="collapse-btn" data-collapse="calPanel" aria-expanded="true" aria-controls="calPanelBody"
+                    title="Collapse">
+                    <span>&#9660;</span>
+                </button>
+            </div>
+            <div class="panel-body" id="calPanelBody">
+                <div class="row">
+                    <span class="stat" id="calStat" style="margin: 0">no box drawn</span>
+                    <div class="field inline">
+                        <label for="calAcross">box spans</label>
+                        <input type="number" id="calAcross" min="1" step="1" value="1" style="width: 56px" />
+                        <label for="calDown">&times;</label>
+                        <input type="number" id="calDown" min="1" step="1" value="1" style="width: 56px" />
+                        <label>cells</label>
+                    </div>
+                    <button id="calApply" disabled>Apply</button>
+                    <button id="calClear" disabled>Clear</button>
+                </div>
+                <p class="help" style="margin: 10px 0 0">
+                    For scales that aren't whole numbers. In <strong>calibrate</strong>
+                    mode, drag a box from the corner of one block to the far corner of
+                    another block several cells away, enter how many cells it covers,
+                    and apply. The grid takes its size and origin from the box (and
+                    resets rotation). Longer boxes give more precise sizes.
+                </p>
+            </div>
+        </div>
+
+        <div id="viewWrap">
+            <canvas id="view"></canvas>
+        </div>
+        <p class="stat" id="imgStat"></p>
+
+        <div class="panel" style="margin-top: 14px">
+            <h2>export</h2>
+            <div class="row">
+                <div class="field inline">
+                    <label for="scale">scale</label>
+                    <select id="scale">
+                        <option value="1">1x</option>
+                        <option value="2">2x</option>
+                        <option value="4" selected>4x</option>
+                        <option value="8">8x</option>
+                        <option value="16">16x</option>
+                    </select>
+                </div>
+                <div class="field inline">
+                    <input type="checkbox" id="gridOnly" />
+                    <label for="gridOnly">grid only (transparent)</label>
+                </div>
+                <button id="downloadPng">PNG</button>
+                <button id="copyBtn">Copy</button>
+                <span class="stat" id="exportStat" style="margin: 0"></span>
+            </div>
+        </div>
+    </div>
+
+    <hr />
+    <p class="help">
+        <strong>Controls.</strong> Scroll to zoom. Drag to pan in pan mode, or
+        with the middle or right mouse button in any mode, or hold
+        <span class="kbd">H</span> and drag. <strong>Move grid</strong> drags the
+        grid origin instead. <span class="kbd">Arrow keys</span> nudge the offset
+        by 1 px, <span class="kbd">Shift+arrows</span> by 0.1 px. Settings are
+        remembered between visits.
+    </p>
+
+    <script>
+        "use strict";
+
+        const els = {};
+        [
+            "dropzone",
+            "fileInput",
+            "tool",
+            "modeSeg",
+            "zoom",
+            "zoomVal",
+            "fitBtn",
+            "oneBtn",
+            "newImageBtn",
+            "showImg",
+            "imgAlpha",
+            "smooth",
+            "hoverCell",
+            "showGrid",
+            "cellW",
+            "cellH",
+            "linkSize",
+            "offX",
+            "offY",
+            "snapPx",
+            "angle",
+            "majorEvery",
+            "divCols",
+            "divRows",
+            "divBtn",
+            "resetGridBtn",
+            "minorColor",
+            "lineW",
+            "majorColor",
+            "majorW",
+            "gridAlpha",
+            "blend",
+            "dashed",
+            "clipImg",
+            "calStat",
+            "calAcross",
+            "calDown",
+            "calApply",
+            "calClear",
+            "viewWrap",
+            "view",
+            "imgStat",
+            "scale",
+            "gridOnly",
+            "downloadPng",
+            "copyBtn",
+            "exportStat",
+        ].forEach((id) => (els[id] = document.getElementById(id)));
+
+        // Image and view state
+        let img = null; // the loaded image as a canvas
+        let imgW = 0,
+            imgH = 0;
+        let zoom = 8; // CSS px per source pixel
+        let ox = 0,
+            oy = 0; // top-left source coordinate shown
+        let mode = "pan";
+        let dpr = window.devicePixelRatio || 1;
+        let cssW = 0,
+            cssH = 0;
+        let mouse = { x: 0, y: 0, inside: false };
+        let drag = null; // { kind: "pan" | "move" | "cal", last, ... }
+        let panKey = false;
+        let cal = null; // { x0, y0, x1, y1 } in image px
+        let lastInfo = null;
+
+        // Settings persistence
+        // Only per-viewer conveniences, so failures are silently ignored.
+        const SAVED = [
+            "showImg",
+            "imgAlpha",
+            "smooth",
+            "hoverCell",
+            "showGrid",
+            "cellW",
+            "cellH",
+            "linkSize",
+            "offX",
+            "offY",
+            "snapPx",
+            "angle",
+            "majorEvery",
+            "minorColor",
+            "lineW",
+            "majorColor",
+            "majorW",
+            "gridAlpha",
+            "blend",
+            "dashed",
+            "clipImg",
+            "scale",
+            "gridOnly",
+        ];
+        const STORE_KEY = "gridOverlay.v1";
+        const DEFAULTS = {};
+        SAVED.forEach(
+            (id) =>
+            (DEFAULTS[id] =
+                els[id].type === "checkbox" ? els[id].checked : els[id].value),
+        );
+
+        function saveSettings() {
+            const s = {};
+            SAVED.forEach(
+                (id) =>
+                (s[id] =
+                    els[id].type === "checkbox" ? els[id].checked : els[id].value),
+            );
+            try {
+                localStorage.setItem(STORE_KEY, JSON.stringify(s));
+            } catch { }
+        }
+        function applySettings(s) {
+            for (const id of SAVED) {
+                if (!(id in s)) continue;
+                if (els[id].type === "checkbox") els[id].checked = !!s[id];
+                else els[id].value = s[id];
+            }
+        }
+        try {
+            const raw = localStorage.getItem(STORE_KEY);
+            if (raw) applySettings(JSON.parse(raw));
+        } catch { }
+
+        // Loading
+        function loadFile(file) {
+            if (!file || !file.type.startsWith("image/")) return;
+            const im = new Image();
+            im.onload = () => {
+                setupImage(im);
+                URL.revokeObjectURL(im.src);
+            };
+            im.src = URL.createObjectURL(file);
+        }
+
+        function setupImage(im) {
+            imgW = im.naturalWidth;
+            imgH = im.naturalHeight;
+            img = document.createElement("canvas");
+            img.width = imgW;
+            img.height = imgH;
+            img.getContext("2d").drawImage(im, 0, 0);
+            cal = null;
+            updateCal();
+            els.dropzone.hidden = true;
+            els.tool.hidden = false;
+            resizeView();
+            fitView();
+        }
+
+        els.dropzone.addEventListener("click", () => els.fileInput.click());
+        els.fileInput.addEventListener("change", (e) => {
+            loadFile(e.target.files[0]);
+            e.target.value = "";
+        });
+        els.newImageBtn.addEventListener("click", () => els.fileInput.click());
+        ["dragenter", "dragover"].forEach((ev) =>
+            els.dropzone.addEventListener(ev, (e) => {
+                e.preventDefault();
+                els.dropzone.classList.add("hover");
+            }),
+        );
+        ["dragleave", "drop"].forEach((ev) =>
+            els.dropzone.addEventListener(ev, (e) => {
+                e.preventDefault();
+                els.dropzone.classList.remove("hover");
+            }),
+        );
+        els.dropzone.addEventListener("drop", (e) => {
+            if (e.dataTransfer.files.length) loadFile(e.dataTransfer.files[0]);
+        });
+        els.viewWrap.addEventListener("dragover", (e) => e.preventDefault());
+        els.viewWrap.addEventListener("drop", (e) => {
+            e.preventDefault();
+            if (e.dataTransfer.files.length) loadFile(e.dataTransfer.files[0]);
+        });
+        document.addEventListener("paste", (e) => {
+            const items = e.clipboardData && e.clipboardData.items;
+            if (!items) return;
+            for (const it of items)
+                if (it.type.startsWith("image/")) {
+                    loadFile(it.getAsFile());
+                    break;
+                }
+        });
+
+        // Grid parameters
+        function num(el, def) {
+            const v = parseFloat(el.value);
+            return Number.isFinite(v) ? v : def;
+        }
+        function fmt(n) {
+            return String(+n.toFixed(3));
+        }
+        function mod(a, n) {
+            return ((a % n) + n) % n;
+        }
+
+        function readGrid() {
+            const cw = Math.max(0.25, num(els.cellW, 8));
+            const ch = els.linkSize.checked
+                ? cw
+                : Math.max(0.25, num(els.cellH, 8));
+            const deg = num(els.angle, 0);
+            return {
+                show: els.showGrid.checked,
+                cw,
+                ch,
+                gx: num(els.offX, 0),
+                gy: num(els.offY, 0),
+                deg,
+                rad: (deg * Math.PI) / 180,
+                major: Math.max(0, Math.round(num(els.majorEvery, 0))),
+                minorColor: els.minorColor.value,
+                majorColor: els.majorColor.value,
+                lineW: Math.max(0.5, num(els.lineW, 1)),
+                majorW: Math.max(0.5, num(els.majorW, 2)),
+                alpha: num(els.gridAlpha, 0.85),
+                blend: els.blend.value,
+                dashed: els.dashed.checked,
+                clip: els.clipImg.checked,
+            };
+        }
+
+        // Image <-> grid space. Grid space has its origin at the offset and is
+        // rotated by the grid angle; cells are cw x ch rectangles in it.
+        function imageToGrid(g, x, y) {
+            const c = Math.cos(g.rad),
+                s = Math.sin(g.rad);
+            const dx = x - g.gx,
+                dy = y - g.gy;
+            return { u: dx * c + dy * s, v: -dx * s + dy * c };
+        }
+        function gridToImage(g, u, v) {
+            const c = Math.cos(g.rad),
+                s = Math.sin(g.rad);
+            return { x: g.gx + u * c - v * s, y: g.gy + u * s + v * c };
+        }
+
+        // View sizing
+        function resizeView() {
+            dpr = window.devicePixelRatio || 1;
+            cssW = els.viewWrap.clientWidth;
+            cssH = Math.max(
+                360,
+                Math.min(760, Math.round(window.innerHeight * 0.65)),
+            );
+            els.view.style.width = cssW + "px";
+            els.view.style.height = cssH + "px";
+            els.view.width = Math.round(cssW * dpr);
+            els.view.height = Math.round(cssH * dpr);
+            if (img) {
+                clampView();
+                render();
+            }
+        }
+        window.addEventListener("resize", resizeView);
+
+        function setZoom(nz, cx, cy) {
+            // cx, cy: screen point that stays fixed
+            nz = Math.max(1 / 16, Math.min(64, nz));
+            const bx = ox + cx / zoom,
+                by = oy + cy / zoom;
+            zoom = nz;
+            ox = bx - cx / zoom;
+            oy = by - cy / zoom;
+            els.zoom.value = Math.log2(zoom);
+            els.zoomVal.textContent =
+                (zoom >= 10 ? Math.round(zoom) : +zoom.toFixed(2)) + "x";
+            clampView();
+            render();
+        }
+
+        function fitView() {
+            if (!img) return;
+            let z = Math.min(cssW / imgW, cssH / imgH);
+            if (z >= 1) z = Math.floor(z);
+            zoom = z;
+            ox = (imgW - cssW / zoom) / 2;
+            oy = (imgH - cssH / zoom) / 2;
+            setZoom(z, 0, 0);
+        }
+        els.fitBtn.addEventListener("click", fitView);
+        els.oneBtn.addEventListener("click", () =>
+            setZoom(1, cssW / 2, cssH / 2),
+        );
+        els.zoom.addEventListener("input", () =>
+            setZoom(2 ** parseFloat(els.zoom.value), cssW / 2, cssH / 2),
+        );
+
+        function clampView() {
+            if (!img) return;
+            const viewW = cssW / zoom,
+                viewH = cssH / zoom;
+            const minVisible = Math.min(4, imgW, imgH);
+            ox = Math.max(-viewW + minVisible, Math.min(imgW - minVisible, ox));
+            oy = Math.max(-viewH + minVisible, Math.min(imgH - minVisible, oy));
+        }
+
+        // Collapsible panels
+        document.querySelectorAll(".collapse-btn").forEach((btn) => {
+            const panel = document.getElementById(btn.dataset.collapse);
+            btn.addEventListener("click", () => {
+                const collapsed = panel.classList.toggle("collapsed");
+                btn.setAttribute("aria-expanded", String(!collapsed));
+                btn.title = collapsed ? "Expand" : "Collapse";
+                resizeView();
+            });
+        });
+
+        // Rendering
+        // v describes a viewport: { zoom, ox, oy, w, h } in its own pixel units, so
+        // the same code draws the on-screen view and the export.
+        function drawImage(ctx, v, alpha) {
+            ctx.save();
+            ctx.globalAlpha = alpha;
+            ctx.imageSmoothingEnabled = els.smooth.checked;
+            // Draw only the visible source rectangle so huge zooms stay cheap.
+            const sx0 = Math.max(0, Math.floor(v.ox));
+            const sy0 = Math.max(0, Math.floor(v.oy));
+            const sx1 = Math.min(imgW, Math.ceil(v.ox + v.w / v.zoom));
+            const sy1 = Math.min(imgH, Math.ceil(v.oy + v.h / v.zoom));
+            const sw = sx1 - sx0,
+                sh = sy1 - sy0;
+            if (sw > 0 && sh > 0) {
+                ctx.drawImage(
+                    img,
+                    sx0,
+                    sy0,
+                    sw,
+                    sh,
+                    (sx0 - v.ox) * v.zoom,
+                    (sy0 - v.oy) * v.zoom,
+                    sw * v.zoom,
+                    sh * v.zoom,
+                );
+            }
+            ctx.restore();
+        }
+
+        // Returns which line sets were too dense to draw, or null when hidden.
+        function drawGrid(ctx, v, minSpacing) {
+            const g = readGrid();
+            if (!g.show) return null;
+
+            // Region to cover, in image space.
+            let x0 = v.ox,
+                y0 = v.oy,
+                x1 = v.ox + v.w / v.zoom,
+                y1 = v.oy + v.h / v.zoom;
+            if (g.clip) {
+                x0 = Math.max(x0, 0);
+                y0 = Math.max(y0, 0);
+                x1 = Math.min(x1, imgW);
+                y1 = Math.min(y1, imgH);
+                if (x1 <= x0 || y1 <= y0)
+                    return { minorHidden: false, allHidden: false };
+            }
+            // Its bounding box in grid space.
+            let umin = Infinity,
+                umax = -Infinity,
+                vmin = Infinity,
+                vmax = -Infinity;
+            for (const [x, y] of [
+                [x0, y0],
+                [x1, y0],
+                [x0, y1],
+                [x1, y1],
+            ]) {
+                const p = imageToGrid(g, x, y);
+                umin = Math.min(umin, p.u);
+                umax = Math.max(umax, p.u);
+                vmin = Math.min(vmin, p.v);
+                vmax = Math.max(vmax, p.v);
+            }
+
+            ctx.save();
+            if (g.clip) {
+                ctx.beginPath();
+                ctx.rect(
+                    (x0 - v.ox) * v.zoom,
+                    (y0 - v.oy) * v.zoom,
+                    (x1 - x0) * v.zoom,
+                    (y1 - y0) * v.zoom,
+                );
+                ctx.clip();
+            }
+            ctx.globalAlpha = g.alpha;
+            ctx.globalCompositeOperation = g.blend;
+            ctx.lineCap = "butt";
+
+            const straight = mod(g.deg, 90) === 0;
+            const toScreen = (u, w) => {
+                const p = gridToImage(g, u, w);
+                return [(p.x - v.ox) * v.zoom, (p.y - v.oy) * v.zoom];
+            };
+            // Snap axis aligned lines to the pixel grid so thin lines stay crisp.
+            const snap = (n, lw) => {
+                const half = (Math.round(lw) % 2) / 2;
+                return Math.round(n - half) + half;
+            };
+
+            const M = g.major > 1 ? g.major : 0;
+            const minorHidden = Math.min(g.cw, g.ch) * v.zoom < minSpacing;
+            const majorHidden =
+                !M || Math.min(g.cw, g.ch) * M * v.zoom < minSpacing;
+
+            function pass(isMajor) {
+                const lw = isMajor ? g.majorW : g.lineW;
+                const step = isMajor ? M : 1;
+                ctx.strokeStyle = isMajor ? g.majorColor : g.minorColor;
+                ctx.lineWidth = lw;
+                ctx.setLineDash(g.dashed ? [lw * 4, lw * 3] : []);
+                ctx.beginPath();
+                for (const [size, lo, hi, vertical] of [
+                    [g.cw, umin, umax, true],
+                    [g.ch, vmin, vmax, false],
+                ]) {
+                    const first = Math.ceil(lo / (size * step)) * step;
+                    for (let i = first; i * size <= hi; i += step) {
+                        if (!isMajor && M && mod(i, M) === 0) continue;
+                        let a, b;
+                        if (vertical) {
+                            a = toScreen(i * size, vmin);
+                            b = toScreen(i * size, vmax);
+                        } else {
+                            a = toScreen(umin, i * size);
+                            b = toScreen(umax, i * size);
+                        }
+                        if (straight) {
+                            if (Math.abs(a[0] - b[0]) < 0.01) a[0] = b[0] = snap(a[0], lw);
+                            else a[1] = b[1] = snap(a[1], lw);
+                        }
+                        ctx.moveTo(a[0], a[1]);
+                        ctx.lineTo(b[0], b[1]);
+                    }
+                }
+                ctx.stroke();
+            }
+            if (!minorHidden) pass(false);
+            if (!majorHidden) pass(true);
+            ctx.restore();
+            return { minorHidden, allHidden: minorHidden && majorHidden };
+        }
+
+        function cellPath(ctx, g, v, col, row) {
+            const pts = [
+                [col, row],
+                [col + 1, row],
+                [col + 1, row + 1],
+                [col, row + 1],
+            ].map(([c, r]) => {
+                const p = gridToImage(g, c * g.cw, r * g.ch);
+                return [(p.x - v.ox) * v.zoom, (p.y - v.oy) * v.zoom];
+            });
+            ctx.beginPath();
+            pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+            ctx.closePath();
+        }
+
+        function screenView() {
+            return { zoom, ox, oy, w: cssW, h: cssH };
+        }
+
+        function render() {
+            const ctx = els.view.getContext("2d");
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            ctx.clearRect(0, 0, cssW, cssH);
+            if (!img) return;
+            const v = screenView();
+
+            if (els.showImg.checked) drawImage(ctx, v, num(els.imgAlpha, 1));
+            ctx.strokeStyle = "rgba(255,255,255,0.18)";
+            ctx.lineWidth = 1;
+            ctx.strokeRect(
+                (0 - ox) * zoom - 0.5,
+                (0 - oy) * zoom - 0.5,
+                imgW * zoom + 1,
+                imgH * zoom + 1,
+            );
+
+            lastInfo = drawGrid(ctx, v, 3);
+
+            const g = readGrid();
+            const hover = hoverInfo(g);
+            if (hover && g.show && els.hoverCell.checked && !drag) {
+                cellPath(ctx, g, v, hover.col, hover.row);
+                ctx.fillStyle = "rgba(255,210,76,0.22)";
+                ctx.fill();
+                ctx.strokeStyle = "rgba(255,210,76,0.8)";
+                ctx.lineWidth = 1;
+                ctx.stroke();
+            }
+
+            if (cal) {
+                const x = (Math.min(cal.x0, cal.x1) - ox) * zoom,
+                    y = (Math.min(cal.y0, cal.y1) - oy) * zoom;
+                const w = Math.abs(cal.x1 - cal.x0) * zoom,
+                    h = Math.abs(cal.y1 - cal.y0) * zoom;
+                ctx.fillStyle = "rgba(255,92,92,0.15)";
+                ctx.fillRect(x, y, w, h);
+                ctx.strokeStyle = "rgba(255,92,92,0.95)";
+                ctx.setLineDash([5, 4]);
+                ctx.strokeRect(
+                    Math.round(x) + 0.5,
+                    Math.round(y) + 0.5,
+                    Math.round(w),
+                    Math.round(h),
+                );
+                ctx.setLineDash([]);
+            }
+            updateStat(hover);
+        }
+
+        function hoverInfo(g) {
+            if (!mouse.inside || !img) return null;
+            const x = ox + mouse.x / zoom,
+                y = oy + mouse.y / zoom;
+            const p = imageToGrid(g, x, y);
+            return {
+                x,
+                y,
+                col: Math.floor(p.u / g.cw),
+                row: Math.floor(p.v / g.ch),
+            };
+        }
+
+        function updateStat(hover) {
+            const g = readGrid();
+            const parts = [`image: ${imgW} x ${imgH} px`];
+            if (g.deg === 0) {
+                const cols = (imgW - mod(g.gx, g.cw)) / g.cw,
+                    rows = (imgH - mod(g.gy, g.ch)) / g.ch;
+                parts.push(`${fmt(cols)} x ${fmt(rows)} cells`);
+            }
+            if (hover) {
+                let s = `px ${Math.floor(hover.x)}, ${Math.floor(hover.y)}`;
+                if (g.show) s += `  cell ${hover.col}, ${hover.row}`;
+                parts.push(s);
+            }
+            let html = parts.join("  &middot;  ");
+            if (lastInfo && lastInfo.allHidden)
+                html += `  <span class="warn">grid too dense to draw at this zoom</span>`;
+            else if (lastInfo && lastInfo.minorHidden)
+                html += `  <span class="warn">minor lines hidden at this zoom</span>`;
+            els.imgStat.innerHTML = html;
+        }
+
+        // Pointer handling
+        function viewMouse(e) {
+            const r = els.view.getBoundingClientRect();
+            return { x: e.clientX - r.left, y: e.clientY - r.top };
+        }
+        function maybeSnap(n) {
+            return els.snapPx.checked ? Math.round(n) : +n.toFixed(2);
+        }
+
+        els.view.addEventListener("mousemove", (e) => {
+            const m = viewMouse(e);
+            mouse.x = m.x;
+            mouse.y = m.y;
+            mouse.inside = true;
+            if (drag && drag.kind === "pan") {
+                ox -= (m.x - drag.last.x) / zoom;
+                oy -= (m.y - drag.last.y) / zoom;
+                drag.last = m;
+                clampView();
+            } else if (drag && drag.kind === "move") {
+                els.offX.value = fmt(
+                    maybeSnap(drag.gx + (m.x - drag.start.x) / zoom),
+                );
+                els.offY.value = fmt(
+                    maybeSnap(drag.gy + (m.y - drag.start.y) / zoom),
+                );
+            } else if (drag && drag.kind === "cal") {
+                cal.x1 = maybeSnap(ox + m.x / zoom);
+                cal.y1 = maybeSnap(oy + m.y / zoom);
+                updateCal();
+            }
+            render();
+        });
+        els.view.addEventListener("mouseleave", () => {
+            mouse.inside = false;
+            render();
+        });
+        els.view.addEventListener("mousedown", (e) => {
+            if (!img) return;
+            const m = viewMouse(e);
+            mouse.x = m.x;
+            mouse.y = m.y;
+            e.preventDefault();
+            if (mode === "pan" || panKey || e.button === 1 || e.button === 2) {
+                drag = { kind: "pan", last: m };
+                els.view.classList.add("panning");
+                return;
+            }
+            if (e.button !== 0) return;
+            if (mode === "move") {
+                drag = {
+                    kind: "move",
+                    start: m,
+                    gx: num(els.offX, 0),
+                    gy: num(els.offY, 0),
+                };
+            } else if (mode === "cal") {
+                const x = maybeSnap(ox + m.x / zoom),
+                    y = maybeSnap(oy + m.y / zoom);
+                cal = { x0: x, y0: y, x1: x, y1: y };
+                drag = { kind: "cal" };
+                updateCal();
+            }
+            render();
+        });
+        els.view.addEventListener("contextmenu", (e) => e.preventDefault());
+        window.addEventListener("mouseup", () => {
+            if (!drag) return;
+            if (drag.kind === "move") saveSettings();
+            if (drag.kind === "cal") {
+                if (
+                    Math.abs(cal.x1 - cal.x0) < 0.5 ||
+                    Math.abs(cal.y1 - cal.y0) < 0.5
+                )
+                    cal = null;
+                else calGuess();
+                updateCal();
+            }
+            drag = null;
+            els.view.classList.remove("panning");
+            render();
+        });
+
+        els.view.addEventListener(
+            "wheel",
+            (e) => {
+                e.preventDefault();
+                const m = viewMouse(e);
+                setZoom(zoom * (e.deltaY < 0 ? 1.2 : 1 / 1.2), m.x, m.y);
+            },
+            { passive: false },
+        );
+
+        function typingInField() {
+            const a = document.activeElement;
+            return (
+                a &&
+                ((a.tagName === "INPUT" && a.type !== "checkbox") ||
+                    a.tagName === "SELECT")
+            );
+        }
+        const NUDGE = {
+            ArrowLeft: [-1, 0],
+            ArrowRight: [1, 0],
+            ArrowUp: [0, -1],
+            ArrowDown: [0, 1],
+        };
+        document.addEventListener("keydown", (e) => {
+            if (!img || typingInField() || e.ctrlKey || e.metaKey || e.altKey)
+                return;
+            if (e.code === "KeyH") {
+                panKey = true;
+                els.view.className = "";
+            }
+            const d = NUDGE[e.key];
+            if (d) {
+                e.preventDefault();
+                const step = e.shiftKey ? 0.1 : 1;
+                els.offX.value = fmt(num(els.offX, 0) + d[0] * step);
+                els.offY.value = fmt(num(els.offY, 0) + d[1] * step);
+                saveSettings();
+                render();
+            }
+        });
+        document.addEventListener("keyup", (e) => {
+            if (e.code === "KeyH") {
+                panKey = false;
+                setModeClass();
+            }
+        });
+
+        function setModeClass() {
+            els.view.className = mode === "pan" ? "" : mode;
+        }
+        els.modeSeg.addEventListener("click", (e) => {
+            const b = e.target.closest("button");
+            if (!b) return;
+            mode = b.dataset.mode;
+            [...els.modeSeg.children].forEach((x) =>
+                x.classList.toggle("active", x === b),
+            );
+            setModeClass();
+        });
+
+        // Grid controls
+        function syncLink() {
+            els.cellH.disabled = els.linkSize.checked;
+            if (els.linkSize.checked) els.cellH.value = els.cellW.value;
+        }
+        els.cellW.addEventListener("input", syncLink);
+        els.linkSize.addEventListener("change", syncLink);
+        syncLink();
+
+        SAVED.forEach((id) =>
+            els[id].addEventListener("input", () => {
+                saveSettings();
+                render();
+            }),
+        );
+
+        els.divBtn.addEventListener("click", () => {
+            if (!img) return;
+            const cols = Math.max(1, Math.round(num(els.divCols, 1)));
+            const rows = Math.max(1, Math.round(num(els.divRows, 1)));
+            const cw = imgW / cols,
+                ch = imgH / rows;
+            els.linkSize.checked = Math.abs(cw - ch) < 1e-6;
+            els.cellW.value = fmt(cw);
+            els.cellH.value = fmt(ch);
+            syncLink();
+            els.offX.value = 0;
+            els.offY.value = 0;
+            els.angle.value = 0;
+            saveSettings();
+            render();
+        });
+
+        els.resetGridBtn.addEventListener("click", () => {
+            const keep = ["showImg", "imgAlpha", "smooth", "scale", "gridOnly"];
+            const s = {};
+            SAVED.forEach((id) => {
+                if (!keep.includes(id)) s[id] = DEFAULTS[id];
+            });
+            applySettings(s);
+            syncLink();
+            saveSettings();
+            render();
+        });
+
+        // Calibration
+        function calGuess() {
+            const g = readGrid();
+            els.calAcross.value = Math.max(
+                1,
+                Math.round(Math.abs(cal.x1 - cal.x0) / g.cw),
+            );
+            els.calDown.value = Math.max(
+                1,
+                Math.round(Math.abs(cal.y1 - cal.y0) / g.ch),
+            );
+        }
+        function updateCal() {
+            els.calApply.disabled = els.calClear.disabled = !cal;
+            if (!cal) {
+                els.calStat.textContent = "no box drawn";
+                return;
+            }
+            const w = Math.abs(cal.x1 - cal.x0),
+                h = Math.abs(cal.y1 - cal.y0);
+            const across = Math.max(1, Math.round(num(els.calAcross, 1)));
+            const down = Math.max(1, Math.round(num(els.calDown, 1)));
+            els.calStat.innerHTML = `box ${fmt(w)} x ${fmt(h)} px &rarr; cell ${fmt(w / across)} x ${fmt(h / down)}`;
+        }
+        [els.calAcross, els.calDown].forEach((el) =>
+            el.addEventListener("input", updateCal),
+        );
+        els.calClear.addEventListener("click", () => {
+            cal = null;
+            updateCal();
+            render();
+        });
+        els.calApply.addEventListener("click", () => {
+            if (!cal) return;
+            const across = Math.max(1, Math.round(num(els.calAcross, 1)));
+            const down = Math.max(1, Math.round(num(els.calDown, 1)));
+            const w = Math.abs(cal.x1 - cal.x0),
+                h = Math.abs(cal.y1 - cal.y0);
+            if (w < 0.5 || h < 0.5) return;
+            const cw = w / across,
+                ch = h / down;
+            els.linkSize.checked = Math.abs(cw - ch) < 1e-3;
+            els.cellW.value = fmt(cw);
+            els.cellH.value = fmt(els.linkSize.checked ? cw : ch);
+            syncLink();
+            // Keep the origin near the top-left of the image for tidier numbers.
+            els.offX.value = fmt(mod(Math.min(cal.x0, cal.x1), cw));
+            els.offY.value = fmt(mod(Math.min(cal.y0, cal.y1), ch));
+            els.angle.value = 0;
+            cal = null;
+            updateCal();
+            saveSettings();
+            render();
+        });
+
+        // Export
+        const MAX_DIM = 16384,
+            MAX_AREA = (16384 * 16384) / 4;
+        function exportCanvas() {
+            const s = parseInt(els.scale.value) || 1;
+            const w = imgW * s,
+                h = imgH * s;
+            if (w > MAX_DIM || h > MAX_DIM || w * h > MAX_AREA) {
+                els.exportStat.innerHTML = `<span class="warn">${w} x ${h} is too large, lower the scale</span>`;
+                return null;
+            }
+            const c = document.createElement("canvas");
+            c.width = w;
+            c.height = h;
+            const ctx = c.getContext("2d");
+            const v = { zoom: s, ox: 0, oy: 0, w, h };
+            if (!els.gridOnly.checked)
+                drawImage(ctx, v, els.showImg.checked ? num(els.imgAlpha, 1) : 0);
+            const info = drawGrid(ctx, v, 2);
+            els.exportStat.innerHTML =
+                info && info.minorHidden
+                    ? `<span class="warn">${w} x ${h}, cells too small at this scale for some lines</span>`
+                    : `${w} x ${h} px`;
+            return c;
+        }
+        els.downloadPng.addEventListener("click", () => {
+            if (!img) return;
+            const c = exportCanvas();
+            if (!c) return;
+            c.toBlob((blob) => {
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement("a");
+                a.href = url;
+                a.download = `grid_${c.width}x${c.height}.png`;
+                a.click();
+                setTimeout(() => URL.revokeObjectURL(url), 1000);
+            }, "image/png");
+        });
+        els.copyBtn.addEventListener("click", async () => {
+            if (!img) return;
+            const c = exportCanvas();
+            if (!c) return;
+            try {
+                const blob = await new Promise((res) => c.toBlob(res, "image/png"));
+                await navigator.clipboard.write([
+                    new ClipboardItem({ "image/png": blob }),
+                ]);
+                els.copyBtn.textContent = "Copied";
+                setTimeout(() => (els.copyBtn.textContent = "Copy"), 1200);
+            } catch {
+                els.copyBtn.textContent = "Copy failed";
+                setTimeout(() => (els.copyBtn.textContent = "Copy"), 1200);
+            }
+        });
+    </script>
+</body>
+
+</html>

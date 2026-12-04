@@ -5,6 +5,11 @@
     "description": "Chick-fil-A Rewards menu with point redemption values."
   },
   {
+    "file": "love-and-honey.json",
+    "label": "Love and Honey",
+    "description": "Love and Honey Rewards menu with point redemption values."
+  },
+  {
     "file": "example.json",
     "label": "Example Store",
     "description": "A sample rewards menu to demonstrate the tool."
