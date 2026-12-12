@@ -9,50 +9,70 @@
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="../tools.css" />
     <style>
-        /* Self contained base so the tool previews without tools.css, full width */
-        /* because the editor is the focus. */
+        /* Full window app. Controls in a sidebar, editor fills the rest. */
+        :root {
+            --side: 340px;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
         body {
-            max-width: 1200px;
+            max-width: none;
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            overflow: hidden;
+            display: grid;
+            grid-template-columns: var(--side) 1fr;
             font-family: "JetBrains Mono", monospace;
+            font-size: 13px;
+            line-height: 1.45;
             background-color: #121212;
             color: #e0e0e0;
         }
 
-        .header-top {
+        aside {
+            overflow-y: auto;
+            overflow-x: hidden;
+            padding: 10px 12px 16px;
+            background-color: #151515;
+            border-right: 1px solid #2a2a2a;
+        }
+
+        .side-head {
             display: flex;
             justify-content: space-between;
             align-items: baseline;
-            margin-bottom: 10px;
-        }
-
-        .home-link {
-            color: #666;
-            font-size: 14px;
-            text-decoration: none;
-        }
-
-        .home-link:hover {
-            color: #999;
+            margin-bottom: 8px;
         }
 
         h1 {
             margin: 0;
+            font-size: 16px;
         }
 
-        p.lede {
-            color: #b0b0b0;
-            margin: 0 0 16px;
+        .home-link {
+            color: #666;
+            font-size: 12px;
+        }
+
+        .home-link:hover {
+            color: #999;
+            text-decoration: none;
         }
 
         button {
-            padding: 7px 13px;
+            padding: 5px 10px;
             background-color: #244444;
             color: #e0e0e0;
             border: none;
             border-radius: 4px;
             cursor: pointer;
-            font-family: "JetBrains Mono", monospace;
-            transition: background-color 0.2s ease;
+            font-family: inherit;
+            font-size: 12px;
+            transition: background-color 0.15s ease;
         }
 
         button:hover:not(:disabled) {
@@ -60,106 +80,95 @@
         }
 
         button:disabled {
-            background-color: #2a2a2a;
-            color: #5a5a5a;
+            background-color: #232323;
+            color: #555;
             cursor: not-allowed;
         }
 
+        button:focus {
+            outline: none;
+        }
+
         input[type="number"],
+        input[type="text"],
         select,
         textarea {
             background-color: #1e1e1e;
             color: #e0e0e0;
             border: 1px solid #3d3d3d;
             border-radius: 4px;
-            padding: 5px;
-            font-family: "JetBrains Mono", monospace;
+            padding: 3px 5px;
+            font-family: inherit;
+            font-size: 12px;
         }
 
         input[type="number"] {
-            width: 64px;
+            width: 48px;
+            box-sizing: border-box;
         }
 
-        label {
-            color: #b0b0b0;
-            font-size: 13px;
+        input[type="text"] {
+            flex: 1;
+            min-width: 0;
         }
 
         input[type="range"] {
             accent-color: #4cafac;
-            vertical-align: middle;
+            flex: 1;
+            min-width: 0;
         }
 
-        .panel {
-            border: 1px solid #2e2e2e;
-            border-radius: 6px;
-            padding: 12px 14px;
-            margin-bottom: 14px;
-            background-color: #171717;
+        input[type="checkbox"] {
+            accent-color: #4cafac;
+            margin: 0;
         }
 
-        .panel h2 {
-            margin: 0 0 10px;
-            font-size: 14px;
-            color: #80cccc;
-            font-weight: normal;
-            letter-spacing: 0.5px;
+        label {
+            color: #b0b0b0;
+            font-size: 12px;
         }
 
-        .panel-head {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
+        details.sec {
+            border-top: 1px solid #262626;
+            padding: 6px 0 8px;
         }
 
-        .panel-head h2 {
-            margin: 0 0 10px;
-        }
-
-        button.collapse-btn {
-            background-color: transparent;
+        details.sec>summary {
+            cursor: pointer;
             color: #80cccc;
             font-size: 12px;
-            line-height: 1;
-            padding: 2px 6px;
-            margin: 0 0 10px;
-        }
-
-        button.collapse-btn:hover:not(:disabled) {
-            background-color: #244444;
-            color: #c8f0f0;
-        }
-
-        .collapse-btn span {
-            display: inline-block;
-            transition: transform 0.12s ease;
-        }
-
-        .panel.collapsed .panel-head h2,
-        .panel.collapsed .collapse-btn {
-            margin-bottom: 0;
-        }
-
-        .panel.collapsed .collapse-btn span {
-            transform: rotate(-90deg);
-        }
-
-        .panel.collapsed .panel-body {
-            display: none;
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+            user-select: none;
         }
 
         .row {
             display: flex;
             flex-wrap: wrap;
-            gap: 12px 16px;
+            gap: 6px 8px;
             align-items: center;
+            margin: 6px 0;
         }
 
-        .field.inline {
-            display: flex;
-            align-items: center;
-            gap: 7px;
+        .tools {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 4px;
+        }
+
+        .tools button {
+            background-color: #1e1e1e;
+            border: 1px solid #333;
+        }
+
+        .tools button.active {
+            background-color: #1a6660;
+            border-color: #1a6660;
+            color: #d8fffb;
+        }
+
+        .tools button[data-mode="pan"] {
+            grid-column: span 2;
         }
 
         .seg {
@@ -172,7 +181,6 @@
         .seg button {
             border-radius: 0;
             background-color: #1e1e1e;
-            padding: 6px 12px;
         }
 
         .seg button.active {
@@ -180,55 +188,38 @@
             color: #d8fffb;
         }
 
-        #dropzone {
-            border: 2px dashed #3d3d3d;
-            border-radius: 8px;
-            padding: 48px 20px;
-            text-align: center;
-            color: #888;
-            cursor: pointer;
-            transition: border-color 0.2s, color 0.2s;
-        }
-
-        #dropzone.hover {
-            border-color: #4cafac;
-            color: #cfeeec;
-        }
-
-        #dropzone strong {
-            color: #80cccc;
-        }
-
-        #editorWrap {
-            position: relative;
-            border: 1px solid #2e2e2e;
+        .slot {
+            border: 1px dashed #3d3d3d;
             border-radius: 6px;
-            overflow: hidden;
-            background: repeating-conic-gradient(#1a1a1a 0% 25%, #161616 0% 50%) 0 / 16px 16px;
+            padding: 6px;
         }
 
-        #view {
+        .slot.hover {
+            border-color: #4cafac;
+        }
+
+        .explain {
+            background-color: #1b1b1b;
+            border-left: 3px solid #ff5c5c;
+            border-radius: 3px;
+            padding: 6px 8px;
+            margin: 6px 0;
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        .explain b {
+            color: #f0f0f0;
+        }
+
+        #patRibbon {
             display: block;
-            touch-action: none;
+            margin: 4px 0;
+            image-rendering: pixelated;
         }
 
-        #view.cut {
-            cursor: crosshair;
-        }
-
-        #view.pan {
-            cursor: grab;
-        }
-
-        #view.panning {
-            cursor: grabbing;
-        }
-
-        .stat {
-            font-size: 13px;
-            color: #9a9a9a;
-            margin: 8px 2px;
-            min-height: 18px;
+        .dim {
+            color: #888;
         }
 
         .ok {
@@ -243,324 +234,364 @@
             image-rendering: pixelated;
             display: block;
             max-width: 100%;
+            margin: 6px 0;
             border: 1px solid #2e2e2e;
             background: repeating-conic-gradient(#1a1a1a 0% 25%, #161616 0% 50%) 0 / 12px 12px;
         }
 
-        .out-grid {
-            display: grid;
-            grid-template-columns: auto 1fr;
-            gap: 18px;
-            align-items: start;
-        }
-
-        @media (max-width: 760px) {
-            .out-grid {
-                grid-template-columns: 1fr;
-            }
-        }
-
         textarea#palette {
             width: 100%;
-            height: 120px;
+            height: 110px;
+            box-sizing: border-box;
             resize: vertical;
-            font-size: 12px;
+            field-sizing: fixed;
             line-height: 1.4;
         }
 
-        .help {
-            color: #909090;
-            font-size: 13px;
-            line-height: 1.7;
+        ol.help {
+            margin: 4px 0;
+            padding-left: 18px;
+            color: #999;
+            font-size: 12px;
         }
 
-        .help strong {
+        ol.help b {
             color: #c8c8c8;
         }
 
-        .help code {
-            color: #80cccc;
-            background-color: #1e1e1e;
-            padding: 1px 5px;
-            border-radius: 3px;
+        main {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            min-height: 0;
         }
 
-        .kbd {
-            color: #80cccc;
+        #editorWrap {
+            position: relative;
+            flex: 1;
+            overflow: hidden;
+            background: repeating-conic-gradient(#1a1a1a 0% 25%, #161616 0% 50%) 0 / 16px 16px;
         }
 
-        hr {
-            border: none;
-            border-top: 1px solid #2e2e2e;
-            margin: 20px 0;
+        #editorWrap.hover {
+            outline: 2px dashed #4cafac;
+            outline-offset: -6px;
         }
 
-        details summary {
+        #view {
+            position: absolute;
+            inset: 0;
+            display: block;
+            touch-action: none;
+            cursor: crosshair;
+        }
+
+        #view.pan {
+            cursor: grab;
+        }
+
+        #view.panning {
+            cursor: grabbing;
+        }
+
+        #dropzone {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #888;
             cursor: pointer;
+            text-align: center;
+        }
+
+        #dropzone strong {
             color: #80cccc;
+        }
+
+        #statusBar {
+            display: flex;
+            gap: 18px;
+            padding: 4px 10px;
+            font-size: 12px;
+            color: #9a9a9a;
+            border-top: 1px solid #2a2a2a;
+            background-color: #151515;
+            min-height: 18px;
+        }
+
+        #refBadge {
+            color: #b98cff;
         }
     </style>
 </head>
 
 <body>
-    <div class="header-top">
-        <h1>Pixel Art Cleaner</h1>
-        <a href="https://localhost.beer" class="home-link">&larr; home</a>
-    </div>
-    <p class="lede">
-        Clean up an upscaled pixel-art screenshot by hand. Zoom in, cut the extra
-        rows and columns until every block lines up with the bold grid, then reduce
-        by that step to one pixel per block.
-    </p>
+    <aside>
+        <div class="side-head">
+            <h1>Pixel Art Cleaner</h1>
+            <a href="https://localhost.beer" class="home-link">&larr; home</a>
+        </div>
 
-    <div id="dropzone">
-        <p><strong>Drop an image here</strong>, click to browse, or paste from the clipboard.</p>
-        <input type="file" id="fileInput" accept="image/*" hidden />
-    </div>
+        <div class="row">
+            <button id="openBtn" title="Open image (or drop / paste onto the editor)">Open</button>
+            <button id="undoBtn" title="Undo (Ctrl+Z)" disabled>Undo</button>
+            <button id="resetBtn" title="Back to the original image, clears undo" disabled>Reset</button>
+            <input type="file" id="fileInput" accept="image/*" hidden />
+        </div>
 
-    <div id="tool" hidden>
-        <div class="panel">
-            <h2>tools</h2>
+        <details class="sec" open>
+            <summary>tools</summary>
+            <div class="tools" id="modeSeg">
+                <button data-mode="cutV" class="active" title="Cut column (1). Drag to cut a range.">cut col</button>
+                <button data-mode="addV" title="Duplicate column (2)">add col</button>
+                <button data-mode="markV" title="Mark column for the pattern cutter (3)">mark col</button>
+                <button data-mode="cutH" title="Cut row (4). Drag to cut a range.">cut row</button>
+                <button data-mode="addH" title="Duplicate row (5)">add row</button>
+                <button data-mode="markH" title="Mark row for the pattern cutter (6)">mark row</button>
+                <button data-mode="pan" title="Pan (7). Or hold Space / H, or right-drag">pan</button>
+                <button data-mode="crop" title="Crop (8). Drag a box, everything outside is cut.">crop</button>
+            </div>
             <div class="row">
-                <div class="field inline">
-                    <label>mode</label>
-                    <div class="seg" id="modeSeg">
-                        <button data-mode="cutV" class="active">cut column</button>
-                        <button data-mode="addV">add column</button>
-                        <button data-mode="cutH">cut row</button>
-                        <button data-mode="addH">add row</button>
-                        <button data-mode="pan">pan</button>
-                    </div>
-                </div>
-                <div class="field inline">
-                    <label for="zoom">zoom</label>
-                    <input type="range" id="zoom" min="1" max="48" step="1" value="8" style="width:160px;" />
-                    <span class="val" id="zoomVal" style="color:#80cccc;">8x</span>
-                    <button id="fitBtn">Fit</button>
-                </div>
-                <button id="undoBtn" disabled>Undo</button>
-                <button id="resetBtn">Reset image</button>
-                <button id="newImageBtn">Load different</button>
+                <label for="zoom">zoom</label>
+                <input type="range" id="zoom" min="1" max="48" step="1" value="8" title="Zoom (+ / -, mouse wheel)" />
+                <span id="zoomVal" style="color:#80cccc;min-width:40px;">8x</span>
+                <button id="fitBtn" title="Fit (F)">Fit</button>
             </div>
-            <p class="help" style="margin:10px 0 0;">
-                <strong>Cut</strong> removes the highlighted strip and joins the two
-                sides; <strong>add</strong> duplicates it and shifts everything else
-                over one. To pan, use the pan tool, drag with the middle or right mouse
-                button, or hold <span class="kbd">H</span> and drag. Scroll to zoom.
-                <span class="kbd">Ctrl/Cmd+Z</span> undoes.
-            </p>
-        </div>
+        </details>
 
-        <div class="panel" id="gridPanel">
-            <div class="panel-head">
-                <h2>reference grid</h2>
-                <button class="collapse-btn" data-collapse="gridPanel" aria-expanded="true"
-                    aria-controls="gridPanelBody" title="Collapse"><span>&#9660;</span></button>
+        <details class="sec" open>
+            <summary>grid</summary>
+            <div class="row">
+                <input type="checkbox" id="showGrid" checked title="Toggle grid (G)" />
+                <label for="showGrid" title="Toggle grid (G)">show</label>
+                <label for="stepN" title="Upscale factor. One block becomes one pixel.">block</label>
+                <input type="number" id="stepN" min="2" max="64" step="1" value="4"
+                    title="Upscale factor. One block becomes one pixel." />
+                <label for="offX">x</label>
+                <input type="number" id="offX" min="0" step="1" value="0" title="Grid x offset" />
+                <label for="offY">y</label>
+                <input type="number" id="offY" min="0" step="1" value="0" title="Grid y offset" />
             </div>
-            <div class="panel-body" id="gridPanelBody">
+        </details>
+
+        <details class="sec" open>
+            <summary>reference</summary>
+            <div class="slot" id="refSlot"
+                title="Same size copy of the image with reference pixels. Every cut applies to both. Drop it here.">
+                <div class="row" style="margin:0;">
+                    <button id="refOpen" disabled>Load</button>
+                    <button id="refClear" title="Remove reference" disabled>&times;</button>
+                    <span id="refStat" class="dim">none</span>
+                    <input type="file" id="refInput" accept="image/*" hidden />
+                </div>
+                <div class="row" style="margin:6px 0 0;">
+                    <input type="checkbox" id="showRef" title="Toggle reference (R)" />
+                    <label for="showRef" title="Toggle reference (R)">show</label>
+                    <input type="range" id="refAlpha" min="0" max="100" step="5" value="100"
+                        title="Reference opacity" />
+                    <span id="refAlphaVal" class="dim" style="min-width:36px;">100%</span>
+                </div>
+            </div>
+        </details>
+
+        <details class="sec" open>
+            <summary>pattern cutter</summary>
+            <div class="row">
+                <div class="seg" id="patAxisSeg">
+                    <button data-axis="v" class="active" title="Mark columns (3)">columns</button>
+                    <button data-axis="h" title="Mark rows (6)">rows</button>
+                </div>
+                <select id="patAction" title="Cut removes the strips. Duplicate repeats them, for missing strips.">
+                    <option value="cut">cut</option>
+                    <option value="dup">duplicate</option>
+                </select>
+            </div>
+            <div class="explain" id="patExplain"></div>
+            <canvas id="patRibbon" height="16" hidden
+                title="Two repeats of the pattern. Each cell is one pixel, red cells get cut."></canvas>
+            <div class="row">
+                <label for="patCuts">marks</label>
+                <input type="text" id="patCuts" placeholder="7, 16, 25, 28" spellcheck="false"
+                    title="Marked strips, counted from 1. Click them in mark mode or type them." />
+            </div>
+            <div class="row">
+                <label for="patPeriod">every</label>
+                <input type="number" id="patPeriod" min="2" step="1"
+                    title="Pattern length. Typing here turns auto off." />
+                <label>px</label>
+                <input type="checkbox" id="patAuto" checked title="Work out the length from the marks" />
+                <label for="patAuto" title="Work out the length from the marks">auto</label>
+                <input type="checkbox" id="patSnap" checked
+                    title="Nudge each predicted strip up to 1 px onto an exact copy of its neighbor. Uses the reference when loaded." />
+                <label for="patSnap"
+                    title="Nudge each predicted strip up to 1 px onto an exact copy of its neighbor. Uses the reference when loaded.">snap</label>
+            </div>
+            <div class="row">
+                <label for="markAlpha" title="Marker opacity. Hold M to hide markers.">markers</label>
+                <input type="range" id="markAlpha" min="0" max="100" step="5" value="100"
+                    title="Marker opacity. Hold M to hide markers." />
+                <span id="markAlphaVal" class="dim" style="min-width:36px;">100%</span>
+            </div>
+            <div class="row">
+                <button id="patApply" title="Apply (Enter)" disabled>Apply</button>
+                <button id="patClear" title="Clear marks (Esc)" disabled>Clear</button>
+            </div>
+        </details>
+
+        <details class="sec" open>
+            <summary>reduce &amp; export</summary>
+            <div class="row">
+                <button id="reduceBtn" title="One pixel per block, most common color wins" disabled>Reduce</button>
+                <input type="checkbox" id="snapOut" />
+                <label for="snapOut">snap to palette</label>
+            </div>
+            <canvas id="previewCanvas" width="10" height="10" hidden></canvas>
+            <div class="dim" id="outStat"></div>
+            <div class="row">
+                <select id="scale" title="Export scale">
+                    <option value="1">1x</option>
+                    <option value="4">4x</option>
+                    <option value="8">8x</option>
+                    <option value="16">16x</option>
+                </select>
+                <button id="downloadPng" disabled>PNG</button>
+                <button id="downloadSvg" disabled>SVG</button>
+                <button id="copyBtn" disabled>Copy</button>
+            </div>
+            <details>
+                <summary class="dim" style="cursor:pointer;">palette</summary>
                 <div class="row">
-                    <div class="field inline">
-                        <input type="checkbox" id="showGrid" checked />
-                        <label for="showGrid">show grid</label>
-                    </div>
-                    <div class="field inline">
-                        <label for="stepN">bold every</label>
-                        <input type="number" id="stepN" min="2" max="64" step="1" value="4" />
-                        <label>px</label>
-                    </div>
-                    <div class="field inline">
-                        <label for="offX">x offset</label>
-                        <input type="number" id="offX" min="0" step="1" value="0" />
-                    </div>
-                    <div class="field inline">
-                        <label for="offY">y offset</label>
-                        <input type="number" id="offY" min="0" step="1" value="0" />
-                    </div>
-                    <span class="stat" id="alignStat"></span>
+                    <button id="cleanBtn"
+                        title="Snap every source pixel to its nearest palette color. Sharpens blurry edges. Undoable.">Clean
+                        source</button>
                 </div>
-            </div>
-        </div>
+                <textarea id="palette" spellcheck="false" title="One hex color per line"></textarea>
+            </details>
+        </details>
 
-        <div class="panel" id="ivPanel">
-            <div class="panel-head">
-                <h2>interval cutter</h2>
-                <button class="collapse-btn" data-collapse="ivPanel" aria-expanded="true" aria-controls="ivPanelBody"
-                    title="Collapse"><span>&#9660;</span></button>
-            </div>
-            <div class="panel-body" id="ivPanelBody">
-                <div class="row" style="margin-bottom:8px;">
-                    <span style="color:#c8c8c8;min-width:64px;">columns</span>
-                    <div class="field inline">
-                        <label for="ivColPeriod">every</label>
-                        <input type="number" id="ivColPeriod" min="2" max="512" step="1" value="9" />
-                        <label>px</label>
-                    </div>
-                    <div class="field inline">
-                        <label for="ivColAction">action</label>
-                        <select id="ivColAction">
-                            <option value="cut">cut</option>
-                            <option value="dup">duplicate</option>
-                        </select>
-                    </div>
-                    <div class="field inline">
-                        <label for="ivColPos">at px</label>
-                        <input type="number" id="ivColPos" min="0" step="1" value="8" />
-                    </div>
-                    <div class="field inline">
-                        <label for="ivColOff">offset</label>
-                        <input type="number" id="ivColOff" min="0" step="1" value="0" />
-                    </div>
-                    <div class="field inline">
-                        <input type="checkbox" id="ivColSnap" checked />
-                        <label for="ivColSnap">snap to duplicate</label>
-                    </div>
-                    <div class="field inline">
-                        <input type="checkbox" id="ivColOn" />
-                        <label for="ivColOn">preview</label>
-                    </div>
-                    <button id="ivColApply" disabled>Apply</button>
-                    <span class="stat" id="ivColStat" style="margin:0;"></span>
-                </div>
-                <div class="row">
-                    <span style="color:#c8c8c8;min-width:64px;">rows</span>
-                    <div class="field inline">
-                        <label for="ivRowPeriod">every</label>
-                        <input type="number" id="ivRowPeriod" min="2" max="512" step="1" value="9" />
-                        <label>px</label>
-                    </div>
-                    <div class="field inline">
-                        <label for="ivRowAction">action</label>
-                        <select id="ivRowAction">
-                            <option value="cut">cut</option>
-                            <option value="dup">duplicate</option>
-                        </select>
-                    </div>
-                    <div class="field inline">
-                        <label for="ivRowPos">at px</label>
-                        <input type="number" id="ivRowPos" min="0" step="1" value="8" />
-                    </div>
-                    <div class="field inline">
-                        <label for="ivRowOff">offset</label>
-                        <input type="number" id="ivRowOff" min="0" step="1" value="0" />
-                    </div>
-                    <div class="field inline">
-                        <input type="checkbox" id="ivRowSnap" checked />
-                        <label for="ivRowSnap">snap to duplicate</label>
-                    </div>
-                    <div class="field inline">
-                        <input type="checkbox" id="ivRowOn" />
-                        <label for="ivRowOn">preview</label>
-                    </div>
-                    <button id="ivRowApply" disabled>Apply</button>
-                    <span class="stat" id="ivRowStat" style="margin:0;"></span>
-                </div>
-                <p class="help" style="margin:10px 0 0;">
-                    For distortions that repeat on a beat: a 4x upscale that reads
-                    4,&thinsp;5,&thinsp;4,&thinsp;5&hellip; has one extra strip every
-                    <code>9</code> px. Set <strong>every</strong> to the interval,
-                    then nudge <strong>offset</strong> until the highlighted strips sit on
-                    the duplicates (<strong>at px</strong> is the 0-based position inside
-                    each interval and defaults to its last pixel).
-                    <strong>Snap to duplicate</strong> shifts each cut to the nearest strip
-                    in its interval that exactly matches its neighbor, which keeps mostly
-                    regular patterns safe. <strong>Duplicate</strong> handles the opposite
-                    defect, a missing strip every interval. Apply is a single undo step.
-                </p>
-            </div>
-        </div>
+        <details class="sec">
+            <summary>how to</summary>
+            <ol class="help">
+                <li>Set <b>block</b> to the upscale factor. Offset the grid onto a block edge.</li>
+                <li><b>Crop</b> or drag-cut screenshot borders.</li>
+                <li>Cut strips that make a block too wide or tall.</li>
+                <li>Extras on a beat? <b>Mark</b> them for one repeat, check the red preview, Apply.</li>
+                <li>Flat colors? Load a reference copy, press <b>R</b>.</li>
+                <li>Reduce once the status bar says aligned.</li>
+            </ol>
+        </details>
+    </aside>
 
+    <main>
         <div id="editorWrap">
             <canvas id="view"></canvas>
-        </div>
-        <p class="stat" id="imgStat"></p>
-
-        <div class="panel" style="margin-top:14px;">
-            <h2>reduce and export</h2>
-            <div class="out-grid">
-                <div>
-                    <div class="row" style="margin-bottom:10px;">
-                        <button id="reduceBtn">Reduce by step</button>
-                        <div class="field inline">
-                            <input type="checkbox" id="snapOut" />
-                            <label for="snapOut">snap output to palette</label>
-                        </div>
-                    </div>
-                    <canvas id="previewCanvas" width="10" height="10"></canvas>
-                    <p class="stat" id="outStat"></p>
-                    <div class="row" style="gap:10px;">
-                        <div class="field inline">
-                            <label for="scale">export scale</label>
-                            <select id="scale">
-                                <option value="1">1x</option>
-                                <option value="4">4x</option>
-                                <option value="8">8x</option>
-                                <option value="16">16x</option>
-                            </select>
-                        </div>
-                        <button id="downloadPng" disabled>PNG</button>
-                        <button id="downloadSvg" disabled>SVG</button>
-                        <button id="copyBtn" disabled>Copy</button>
-                    </div>
-                </div>
-                <div>
-                    <details>
-                        <summary>palette (used for snapping and source cleanup)</summary>
-                        <p class="help" style="margin:8px 0;">
-                            One hex color per line. <button id="cleanBtn" style="padding:5px 10px;">Clean source to
-                                palette</button>
-                            snaps every pixel in the image to its nearest listed color, which sharpens
-                            the blurry block edges from compression. This is undoable.
-                        </p>
-                        <textarea id="palette" spellcheck="false"></textarea>
-                    </details>
-                </div>
+            <div id="dropzone">
+                <p><strong>Drop an image</strong>, click to browse, or paste.</p>
             </div>
         </div>
-    </div>
-
-    <hr />
-    <p class="help">
-        <strong>Workflow.</strong> Set the bold step to the original upscale factor
-        (4 in the wplace example). Line the bold grid up with a block edge using the
-        offsets, then cut any block that runs a pixel wide or tall until every block
-        fills exactly one bold cell. If the extra strips land on a regular beat, the
-        interval cutter previews and removes them all in one shot; stragglers are a
-        manual cut each. The alignment readout turns green when the width and height
-        are clean multiples of the step. Then reduce.
-    </p>
+        <div id="statusBar">
+            <span id="imgStat"></span>
+            <span id="hoverStat"></span>
+            <span id="alignStat"></span>
+            <span id="refBadge"></span>
+        </div>
+    </main>
 
     <script>
         "use strict";
 
         const els = {};
         [
-            "dropzone", "fileInput", "tool", "modeSeg", "zoom", "zoomVal", "fitBtn", "undoBtn",
-            "resetBtn", "newImageBtn", "showGrid", "stepN", "offX", "offY", "alignStat",
-            "editorWrap", "view", "imgStat", "reduceBtn", "snapOut", "previewCanvas", "outStat",
-            "scale", "downloadPng", "downloadSvg", "copyBtn", "cleanBtn", "palette",
-            "ivColPeriod", "ivColAction", "ivColPos", "ivColOff", "ivColSnap", "ivColOn", "ivColApply", "ivColStat",
-            "ivRowPeriod", "ivRowAction", "ivRowPos", "ivRowOff", "ivRowSnap", "ivRowOn", "ivRowApply", "ivRowStat"
+            "openBtn", "undoBtn", "resetBtn", "fileInput", "modeSeg", "zoom", "zoomVal", "fitBtn",
+            "showGrid", "stepN", "offX", "offY",
+            "refSlot", "refOpen", "refClear", "refStat", "refInput", "showRef", "refAlpha", "refAlphaVal",
+            "patAxisSeg", "patAction", "patExplain", "patRibbon", "patCuts", "patPeriod", "patAuto", "patSnap",
+            "patApply", "patClear", "markAlpha", "markAlphaVal",
+            "reduceBtn", "snapOut", "previewCanvas", "outStat", "scale", "downloadPng", "downloadSvg", "copyBtn",
+            "cleanBtn", "palette",
+            "editorWrap", "view", "dropzone", "imgStat", "hoverStat", "alignStat", "refBadge"
         ].forEach(id => els[id] = document.getElementById(id));
 
-        // Working bitmap
-        // work holds the current editable image as raw RGBA. original keeps a copy
-        // for the reset button. workCanvas is what we draw from.
-        let work = null;          // { w, h, data: Uint8ClampedArray }
-        let original = null;
-        let workCanvas = document.createElement("canvas");
-        let workCtx = workCanvas.getContext("2d");
+        const UNDO_MAX = 500;
+        const ZOOM_MIN = 0.2, ZOOM_MAX = 64, ZOOM_SLIDER_MAX = 48, ZOOM_STEP = 1.2, ZOOM_KEY_STEP = 1.5;
+        const FINE_GRID_ZOOM = 6;
+        const LABEL_ZOOM = 10;
+        const MIN_VISIBLE = 4;
+        const MIN_BLOCK = 2, DEFAULT_BLOCK = 4;
+        const MIN_PERIOD = 2, MIN_REPEAT_PAIRS = 2;
+        const SNAP_RADIUS = 1;
+        const NEXT_SHOWN = 4;
+        const RIBBON_H = 16, RIBBON_MIN_CELL = 3;
+        const PREVIEW_MAX = 296;
+        const COPY_RESET_MS = 1200;
+        const LABEL_FONT = "11px JetBrains Mono, monospace";
+
+        const COLOR = {
+            hoverCut: "rgba(255,210,76,0.45)",
+            hoverAdd: "rgba(132,197,115,0.5)",
+            hoverMark: "rgba(185,140,255,0.5)",
+            rangeCut: "rgba(255,92,92,0.5)",
+            cropShade: "rgba(0,0,0,0.65)",
+            cropEdge: "rgba(255,210,76,0.95)",
+            hitCut: "rgba(255,92,92,0.35)",
+            hitDup: "rgba(132,197,115,0.35)",
+            mark: "rgba(255,60,60,0.65)",
+            markDup: "rgba(90,200,90,0.7)",
+            period: "rgba(185,140,255,0.95)",
+            fineGrid: "rgba(140,140,140,0.22)",
+            boldGrid: "rgba(76,175,172,0.9)",
+            ribbonA: "#383838",
+            ribbonB: "#2c2c2c",
+            ribbonCut: "#ff4c4c",
+            ribbonCutNext: "#a33a3a",
+            ribbonDup: "#5ac85a",
+            ribbonDupNext: "#3a7f3a"
+        };
+
+        // Keys 1-7 follow the tool buttons in reading order.
+        const MODE_KEYS = {
+            Digit1: "cutV", Digit2: "addV", Digit3: "markV",
+            Digit4: "cutH", Digit5: "addH", Digit6: "markH", Digit7: "pan", Digit8: "crop"
+        };
+
+        // Image model
+        // base holds source pixels (palette cleanup edits it). cols and rows map
+        // each current strip to a base strip, so a cut is a splice and the
+        // reference image follows every edit for free.
+        let original = null;      // pristine source, for reset
+        let base = null;          // { w, h, data }
+        let refBase = null;       // same size as base
+        let cols = [], rows = [];
+        let work = null, refWork = null;   // materialized { w, h, data, px }
+        const workCanvas = document.createElement("canvas");
+        const refCanvas = document.createElement("canvas");
 
         // View state
-        let zoom = 8;             // CSS px per source pixel
-        let ox = 0, oy = 0;       // top-left source coordinate shown
+        let zoom = 8;
+        let ox = 0, oy = 0;
         let mode = "cutV";
         let dpr = window.devicePixelRatio || 1;
         let cssW = 0, cssH = 0;
-        let mouse = { x: 0, y: 0, inside: false };
+        const mouse = { x: 0, y: 0, inside: false };
         let panning = false, panKey = false, lastPan = null;
+        let hideMarks = false;
+        let drag = null;          // { kind: "cut" | "crop", axis, a: {x, y}, b: {x, y} }
 
         const undoStack = [];
-        const UNDO_MAX = 500;
+
+        // Pattern cutter state per axis. Marks are 0-based strip indices.
+        const pat = {
+            v: { marks: [], P: 0, auto: true },
+            h: { marks: [], P: 0, auto: true }
+        };
+        const patCache = { v: null, h: null };
+        let patAxis = "v";
+
+        const mod = (a, n) => ((a % n) + n) % n;
+        const range = n => Array.from({ length: n }, (_, i) => i);
+        const modeKind = m => m === "pan" || m === "crop" ? m : m.slice(0, -1);
+        const modeAxis = m => m.endsWith("V") ? "v" : "h";
 
         // Default palette (wplace)
         const DEFAULT_PALETTE = [
@@ -598,190 +629,304 @@
             return pal[best];
         }
 
+        function gridN() { return Math.max(MIN_BLOCK, parseInt(els.stepN.value) || DEFAULT_BLOCK); }
+        function gridOff(axis) { return Math.max(0, parseInt((axis === "v" ? els.offX : els.offY).value) || 0); }
+
         // Loading
-        function loadFile(file) {
+        function readImage(file, done) {
             if (!file || !file.type.startsWith("image/")) return;
             const img = new Image();
-            img.onload = () => { setupImage(img); URL.revokeObjectURL(img.src); };
+            img.onload = () => { URL.revokeObjectURL(img.src); done(toBitmap(img)); };
             img.src = URL.createObjectURL(file);
         }
 
-        function setupImage(img) {
+        function toBitmap(img) {
             const w = img.naturalWidth, h = img.naturalHeight;
             const c = document.createElement("canvas");
             c.width = w; c.height = h;
             const ctx = c.getContext("2d", { willReadFrequently: true });
             ctx.imageSmoothingEnabled = false;
             ctx.drawImage(img, 0, 0);
-            const data = ctx.getImageData(0, 0, w, h).data;
-            work = { w, h, data: new Uint8ClampedArray(data) };
-            original = { w, h, data: new Uint8ClampedArray(data) };
-            undoStack.length = 0; updateUndo();
-            syncWorkCanvas();
-            els.dropzone.hidden = true;
-            els.tool.hidden = false;
-            resizeView();
-            fitView();
-            updateInfo();
+            return { w, h, data: ctx.getImageData(0, 0, w, h).data };
         }
 
-        function syncWorkCanvas() {
-            workCanvas.width = work.w; workCanvas.height = work.h;
-            const id = new ImageData(work.data, work.w, work.h);
-            workCtx.putImageData(id, 0, 0);
+        function cloneBmp(b) { return { w: b.w, h: b.h, data: new Uint8ClampedArray(b.data) }; }
+
+        function confirmReplace() {
+            return !undoStack.length || confirm("Replace the current image? Its edits are lost.");
+        }
+
+        function setMain(bmp) {
+            original = bmp;
+            base = cloneBmp(bmp);
+            cols = range(bmp.w); rows = range(bmp.h);
+            refBase = null; els.showRef.checked = false;
+            undoStack.length = 0; updateUndo();
+            for (const a of ["v", "h"]) pat[a] = { marks: [], P: 0, auto: true };
+
+            els.dropzone.hidden = true;
+            [els.resetBtn, els.refOpen, els.reduceBtn].forEach(b => b.disabled = false);
+            refStatus();
+            rebuild();
+            fitView();
+        }
+
+        function setRef(bmp) {
+            if (!base) return;
+            if (bmp.w !== original.w || bmp.h !== original.h) {
+                els.refStat.innerHTML = `<span class="warn">${bmp.w}×${bmp.h}, need ${original.w}×${original.h}</span>`;
+                return;
+            }
+            refBase = bmp;
+            els.showRef.checked = true;
+            refStatus();
+            rebuild();
+        }
+
+        function refStatus() {
+            els.refClear.disabled = !refBase;
+            els.refStat.innerHTML = refBase ? `<span class="ok">${refBase.w}×${refBase.h}</span>` : "none";
         }
 
         els.dropzone.addEventListener("click", () => els.fileInput.click());
-        els.fileInput.addEventListener("change", e => loadFile(e.target.files[0]));
-        els.newImageBtn.addEventListener("click", () => els.fileInput.click());
-        ["dragenter", "dragover"].forEach(ev => els.dropzone.addEventListener(ev, e => { e.preventDefault(); els.dropzone.classList.add("hover"); }));
-        ["dragleave", "drop"].forEach(ev => els.dropzone.addEventListener(ev, e => { e.preventDefault(); els.dropzone.classList.remove("hover"); }));
-        els.dropzone.addEventListener("drop", e => { if (e.dataTransfer.files.length) loadFile(e.dataTransfer.files[0]); });
-        document.addEventListener("paste", e => {
-            const items = e.clipboardData && e.clipboardData.items; if (!items) return;
-            for (const it of items) if (it.type.startsWith("image/")) { loadFile(it.getAsFile()); break; }
+        els.openBtn.addEventListener("click", () => els.fileInput.click());
+        els.fileInput.addEventListener("change", e => {
+            if (confirmReplace()) readImage(e.target.files[0], setMain);
+            e.target.value = "";
+        });
+        els.refOpen.addEventListener("click", () => els.refInput.click());
+        els.refInput.addEventListener("change", e => { readImage(e.target.files[0], setRef); e.target.value = ""; });
+        els.refClear.addEventListener("click", () => {
+            refBase = null; els.showRef.checked = false;
+            refStatus(); rebuild();
         });
 
-        // Strip operations
-        function removeCol(x) {
-            const { w, h, data } = work; const nw = w - 1;
-            const nd = new Uint8ClampedArray(nw * h * 4);
-            const strip = new Uint8ClampedArray(h * 4);
-            for (let y = 0; y < h; y++) {
-                const si = (y * w + x) * 4;
-                strip.set(data.subarray(si, si + 4), y * 4);
-                const dst = y * nw * 4;
-                const leftLen = x * 4;
-                nd.set(data.subarray(y * w * 4, y * w * 4 + leftLen), dst);
-                nd.set(data.subarray((y * w + x + 1) * 4, (y * w + w) * 4), dst + leftLen);
+        // Drop on the reference box loads a reference, anywhere else the main image.
+        function dropZoneFor(target) {
+            return target.closest && target.closest("#refSlot") ? els.refSlot : els.editorWrap;
+        }
+        function clearDropHover() {
+            els.refSlot.classList.remove("hover");
+            els.editorWrap.classList.remove("hover");
+        }
+        document.addEventListener("dragover", e => {
+            e.preventDefault();
+            const z = dropZoneFor(e.target);
+            els.refSlot.classList.toggle("hover", z === els.refSlot);
+            els.editorWrap.classList.toggle("hover", z === els.editorWrap);
+        });
+        document.addEventListener("dragleave", e => { if (!e.relatedTarget) clearDropHover(); });
+        document.addEventListener("drop", e => {
+            e.preventDefault();
+            clearDropHover();
+            const file = e.dataTransfer.files[0];
+            if (!file) return;
+            if (dropZoneFor(e.target) === els.refSlot) readImage(file, setRef);
+            else if (confirmReplace()) readImage(file, setMain);
+        });
+        document.addEventListener("paste", e => {
+            const items = e.clipboardData && e.clipboardData.items;
+            if (!items) return;
+            for (const it of items) {
+                if (!it.type.startsWith("image/")) continue;
+                if (confirmReplace()) readImage(it.getAsFile(), setMain);
+                break;
             }
-            work = { w: nw, h, data: nd };
-            return strip;
-        }
-        function insertCol(x, strip) {
-            const { w, h, data } = work; const nw = w + 1;
-            const nd = new Uint8ClampedArray(nw * h * 4);
+        });
+
+        // Rebuild current pixels from base through the strip maps.
+        function compose(src) {
+            const w = cols.length, h = rows.length;
+            const data = new Uint8ClampedArray(w * h * 4);
+            const px = new Uint32Array(data.buffer);
+            const sp = new Uint32Array(src.data.buffer, src.data.byteOffset, src.w * src.h);
             for (let y = 0; y < h; y++) {
-                const dst = y * nw * 4; const leftLen = x * 4;
-                nd.set(data.subarray(y * w * 4, y * w * 4 + leftLen), dst);
-                nd.set(strip.subarray(y * 4, y * 4 + 4), dst + leftLen);
-                nd.set(data.subarray((y * w + x) * 4, (y * w + w) * 4), dst + leftLen + 4);
+                const so = rows[y] * src.w, o = y * w;
+                for (let x = 0; x < w; x++) px[o + x] = sp[so + cols[x]];
             }
-            work = { w: nw, h, data: nd };
-        }
-        function removeRow(y) {
-            const { w, h, data } = work; const rb = w * 4;
-            const strip = data.slice(y * rb, (y + 1) * rb);
-            const nd = new Uint8ClampedArray((h - 1) * rb);
-            nd.set(data.subarray(0, y * rb), 0);
-            nd.set(data.subarray((y + 1) * rb), y * rb);
-            work = { w, h: h - 1, data: nd };
-            return strip;
-        }
-        function insertRow(y, strip) {
-            const { w, h, data } = work; const rb = w * 4;
-            const nd = new Uint8ClampedArray((h + 1) * rb);
-            nd.set(data.subarray(0, y * rb), 0);
-            nd.set(strip, y * rb);
-            nd.set(data.subarray(y * rb), (y + 1) * rb);
-            work = { w, h: h + 1, data: nd };
+            return { w, h, data, px };
         }
 
-        function doCut(axis, index, duplicate) {
-            if (axis === "v") {
-                if (index < 0 || index >= work.w || work.w <= 1) return;
-                if (duplicate) { const s = colStrip(index); insertCol(index, s); pushUndo({ t: "insV", index }); }
-                else { const s = removeCol(index); pushUndo({ t: "remV", index, strip: s }); }
-            } else {
-                if (index < 0 || index >= work.h || work.h <= 1) return;
-                if (duplicate) { const s = rowStrip(index); insertRow(index, s); pushUndo({ t: "insH", index }); }
-                else { const s = removeRow(index); pushUndo({ t: "remH", index, strip: s }); }
-            }
-            syncWorkCanvas(); clampView(); render(); updateInfo();
+        function syncCanvas(canvas, bmp) {
+            canvas.width = bmp.w; canvas.height = bmp.h;
+            canvas.getContext("2d").putImageData(new ImageData(bmp.data, bmp.w, bmp.h), 0, 0);
         }
-        function colStrip(x) {
-            const { w, h, data } = work; const s = new Uint8ClampedArray(h * 4);
-            for (let y = 0; y < h; y++) { const si = (y * w + x) * 4; s.set(data.subarray(si, si + 4), y * 4); }
-            return s;
-        }
-        function rowStrip(y) { const rb = work.w * 4; return work.data.slice(y * rb, (y + 1) * rb); }
 
-        // Undo
-        function pushUndo(entry) { undoStack.push(entry); if (undoStack.length > UNDO_MAX) undoStack.shift(); updateUndo(); }
+        function rebuild() {
+            work = compose(base);
+            syncCanvas(workCanvas, work);
+            refWork = refBase ? compose(refBase) : null;
+            if (refWork) syncCanvas(refCanvas, refWork);
+            clampView();
+            refresh();
+        }
+
+        function refresh() {
+            if (!work) return;
+            patRefresh();
+            updateInfo();
+            render();
+        }
+
+        // Strip edits
+        function strip(axis, i, dup) {
+            const map = axis === "v" ? cols : rows;
+            if (i < 0 || i >= map.length) return;
+            if (!dup && map.length <= 1) return;
+
+            pushUndo({ op: { axis, i, dup } });
+            if (dup) map.splice(i, 0, map[i]);
+            else map.splice(i, 1);
+            shiftMarks(axis, i, dup);
+            rebuild();
+        }
+
+        // Cut strips lo..hi in one undo step.
+        function cutRange(axis, lo, hi) {
+            const map = axis === "v" ? cols : rows, n = hi - lo + 1;
+            if (n >= map.length) return;
+
+            const st = pat[axis];
+            pushUndo({ marks: { axis, list: st.marks.slice() } });
+            map.splice(lo, n);
+            st.marks = st.marks.filter(m => m < lo || m > hi).map(m => m > hi ? m - n : m);
+            rebuild();
+        }
+
+        // Keep only the box. The view shifts with it so the content stays put.
+        function cropTo({ x0, y0, x1, y1 }) {
+            if (x0 === 0 && y0 === 0 && x1 === work.w - 1 && y1 === work.h - 1) return;
+            if (x0 === x1 && y0 === y1) return;
+
+            pushUndo({ marksAll: { v: pat.v.marks.slice(), h: pat.h.marks.slice() }, shift: { x: x0, y: y0 } });
+            cols = cols.slice(x0, x1 + 1);
+            rows = rows.slice(y0, y1 + 1);
+            pat.v.marks = pat.v.marks.filter(m => m >= x0 && m <= x1).map(m => m - x0);
+            pat.h.marks = pat.h.marks.filter(m => m >= y0 && m <= y1).map(m => m - y0);
+            ox -= x0; oy -= y0;
+            rebuild();
+        }
+
+        // Keep marks on the same strips after a manual edit.
+        function shiftMarks(axis, i, dup) {
+            const st = pat[axis];
+            st.marks = dup
+                ? st.marks.map(m => m > i ? m + 1 : m)
+                : st.marks.filter(m => m !== i).map(m => m > i ? m - 1 : m);
+        }
+        function unshiftMarks({ axis, i, dup }) {
+            const st = pat[axis];
+            st.marks = dup
+                ? [...new Set(st.marks.map(m => m > i ? m - 1 : m))]
+                : st.marks.map(m => m >= i ? m + 1 : m);
+        }
+
+        // Undo entries snapshot both maps. Extras restore base or marks.
+        function pushUndo(extra) {
+            undoStack.push({ cols: cols.slice(), rows: rows.slice(), ...extra });
+            if (undoStack.length > UNDO_MAX) undoStack.shift();
+            updateUndo();
+        }
         function updateUndo() { els.undoBtn.disabled = undoStack.length === 0; }
         function undo() {
-            const e = undoStack.pop(); if (!e) return;
-            if (e.t === "remV") insertCol(e.index, e.strip);
-            else if (e.t === "insV") removeCol(e.index);
-            else if (e.t === "remH") insertRow(e.index, e.strip);
-            else if (e.t === "insH") removeRow(e.index);
-            else if (e.t === "full") work = { w: e.w, h: e.h, data: e.data };
-            updateUndo(); syncWorkCanvas(); clampView(); render(); updateInfo();
+            const e = undoStack.pop();
+            if (!e) return;
+            cols = e.cols; rows = e.rows;
+            if (e.base) base = e.base;
+            if (e.op) unshiftMarks(e.op);
+            if (e.marks) pat[e.marks.axis].marks = e.marks.list;
+            if (e.marksAll) { pat.v.marks = e.marksAll.v; pat.h.marks = e.marksAll.h; }
+            if (e.shift) { ox += e.shift.x; oy += e.shift.y; }
+            updateUndo();
+            rebuild();
         }
         els.undoBtn.addEventListener("click", undo);
         els.resetBtn.addEventListener("click", () => {
             if (!original) return;
-            work = { w: original.w, h: original.h, data: new Uint8ClampedArray(original.data) };
-            undoStack.length = 0; updateUndo(); syncWorkCanvas(); fitView(); updateInfo();
+            if (undoStack.length && !confirm("Reset to the original image? Undo history is cleared.")) return;
+            base = cloneBmp(original);
+            cols = range(original.w); rows = range(original.h);
+            for (const a of ["v", "h"]) pat[a].marks = [];
+            undoStack.length = 0; updateUndo();
+            rebuild();
+            fitView();
         });
 
         // Source palette cleanup
         els.cleanBtn.addEventListener("click", () => {
-            const pal = parsePalette(); if (!pal.length) return;
-            pushUndo({ t: "full", w: work.w, h: work.h, data: new Uint8ClampedArray(work.data) });
-            const d = work.data;
+            const pal = parsePalette();
+            if (!base || !pal.length) return;
+            pushUndo({ base });
+            base = cloneBmp(base);
+            const d = base.data;
             for (let i = 0; i < d.length; i += 4) {
                 const c = nearestPalette(d[i], d[i + 1], d[i + 2], pal);
                 d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2];
             }
-            syncWorkCanvas(); render();
+            rebuild();
         });
 
         // View sizing
         function resizeView() {
             dpr = window.devicePixelRatio || 1;
             cssW = els.editorWrap.clientWidth;
-            cssH = Math.max(360, Math.min(720, Math.round(window.innerHeight * 0.6)));
-            els.view.style.width = cssW + "px";
-            els.view.style.height = cssH + "px";
+            cssH = els.editorWrap.clientHeight;
             els.view.width = Math.round(cssW * dpr);
             els.view.height = Math.round(cssH * dpr);
-            if (work) { clampView(); render(); }
+            if (!work) return;
+            clampView();
+            render();
         }
+        new ResizeObserver(resizeView).observe(els.editorWrap);
         window.addEventListener("resize", resizeView);
 
         function fitView() {
             if (!work) return;
             const z = Math.max(1, Math.floor(Math.min(cssW / work.w, cssH / work.h)));
-            zoom = Math.min(48, z || 1);
-            els.zoom.value = Math.min(48, Math.max(1, Math.round(zoom)));
-            els.zoomVal.textContent = zoom + "x";
+            zoom = Math.min(ZOOM_SLIDER_MAX, z);
+            syncZoomUi();
             ox = (work.w - cssW / zoom) / 2;
             oy = (work.h - cssH / zoom) / 2;
-            clampView(); render();
+            clampView();
+            render();
         }
         els.fitBtn.addEventListener("click", fitView);
-
-        // Collapsible panels
-        document.querySelectorAll(".collapse-btn").forEach(btn => {
-            const panel = document.getElementById(btn.dataset.collapse);
-            btn.addEventListener("click", () => {
-                const collapsed = panel.classList.toggle("collapsed");
-                btn.setAttribute("aria-expanded", String(!collapsed));
-                btn.title = collapsed ? "Expand" : "Collapse";
-                resizeView();
-            });
-        });
 
         function clampView() {
             if (!work) return;
             const viewW = cssW / zoom, viewH = cssH / zoom;
-            const minVisible = 4;
-            ox = Math.max(-viewW + minVisible, Math.min(work.w - minVisible, ox));
-            oy = Math.max(-viewH + minVisible, Math.min(work.h - minVisible, oy));
+            ox = Math.max(-viewW + MIN_VISIBLE, Math.min(work.w - MIN_VISIBLE, ox));
+            oy = Math.max(-viewH + MIN_VISIBLE, Math.min(work.h - MIN_VISIBLE, oy));
+        }
+
+        function syncZoomUi() {
+            els.zoom.value = Math.min(ZOOM_SLIDER_MAX, Math.max(1, Math.round(zoom)));
+            els.zoomVal.textContent = (Math.round(zoom * 10) / 10) + "x";
+        }
+
+        // Zoom around a screen point so it stays under the cursor.
+        function setZoom(nz, ax = cssW / 2, ay = cssH / 2) {
+            nz = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, nz));
+            if (nz >= 1) nz = Math.round(nz);
+            const bx = ox + ax / zoom, by = oy + ay / zoom;
+            zoom = nz;
+            ox = bx - ax / zoom; oy = by - ay / zoom;
+            syncZoomUi();
+            clampView();
+            render();
+        }
+
+        // Step at least 1x above 1x so rounding never stalls, e.g. 2 -> 3 not 2.4 -> 2.
+        function stepZoom(dir, step, ax, ay) {
+            let nz;
+            if (dir > 0) nz = zoom < 1 ? zoom * step : Math.max(zoom + 1, Math.round(zoom * step));
+            else nz = zoom <= 1 ? zoom / step : Math.min(zoom - 1, Math.round(zoom / step));
+            setZoom(nz, ax, ay);
         }
 
         // Rendering
+        function showingRef() { return els.showRef.checked && !!refWork; }
+
         function render() {
             const ctx = els.view.getContext("2d");
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -796,12 +941,17 @@
             const sy1 = Math.min(work.h, Math.ceil(oy + cssH / zoom));
             const sw = sx1 - sx0, sh = sy1 - sy0;
             if (sw > 0 && sh > 0) {
-                ctx.drawImage(workCanvas, sx0, sy0, sw, sh,
-                    (sx0 - ox) * zoom, (sy0 - oy) * zoom, sw * zoom, sh * zoom);
+                const dx = (sx0 - ox) * zoom, dy = (sy0 - oy) * zoom;
+                ctx.drawImage(workCanvas, sx0, sy0, sw, sh, dx, dy, sw * zoom, sh * zoom);
+                if (showingRef()) {
+                    ctx.globalAlpha = els.refAlpha.value / 100;
+                    ctx.drawImage(refCanvas, sx0, sy0, sw, sh, dx, dy, sw * zoom, sh * zoom);
+                    ctx.globalAlpha = 1;
+                }
             }
 
             if (els.showGrid.checked) drawGrid(ctx, sx0, sy0, sx1, sy1);
-            drawIntervalPreview(ctx);
+            drawPattern(ctx);
             drawHover(ctx);
         }
 
@@ -809,13 +959,11 @@
         function syToScreen(y) { return (y - oy) * zoom; }
 
         function drawGrid(ctx, sx0, sy0, sx1, sy1) {
-            const N = Math.max(2, parseInt(els.stepN.value) || 4);
-            const offX = Math.max(0, parseInt(els.offX.value) || 0);
-            const offY = Math.max(0, parseInt(els.offY.value) || 0);
+            const N = gridN(), offX = gridOff("v"), offY = gridOff("h");
 
             // Fine per-pixel grid only when zoomed in enough to be useful.
-            if (zoom >= 6) {
-                ctx.strokeStyle = "rgba(140,140,140,0.22)";
+            if (zoom >= FINE_GRID_ZOOM) {
+                ctx.strokeStyle = COLOR.fineGrid;
                 ctx.lineWidth = 1;
                 ctx.beginPath();
                 for (let x = sx0; x <= sx1; x++) { const px = Math.round(sxToScreen(x)) + 0.5; ctx.moveTo(px, 0); ctx.lineTo(px, cssH); }
@@ -823,30 +971,156 @@
                 ctx.stroke();
             }
 
-            // Bold step grid.
-            ctx.strokeStyle = "rgba(76,175,172,0.9)";
+            // Bold block grid.
+            ctx.strokeStyle = COLOR.boldGrid;
             ctx.lineWidth = 1.5;
             ctx.beginPath();
-            let xStart = offX + Math.ceil((sx0 - offX) / N) * N;
+            const xStart = offX + Math.ceil((sx0 - offX) / N) * N;
             for (let x = xStart; x <= sx1; x += N) { const px = Math.round(sxToScreen(x)) + 0.5; ctx.moveTo(px, 0); ctx.lineTo(px, cssH); }
-            let yStart = offY + Math.ceil((sy0 - offY) / N) * N;
+            const yStart = offY + Math.ceil((sy0 - offY) / N) * N;
             for (let y = yStart; y <= sy1; y += N) { const py = Math.round(syToScreen(y)) + 0.5; ctx.moveTo(0, py); ctx.lineTo(cssW, py); }
             ctx.stroke();
         }
 
+        function fillStrip(ctx, axis, i) {
+            const s = Math.max(1, zoom);
+            if (axis === "v") {
+                const p = sxToScreen(i);
+                if (p + s >= 0 && p <= cssW) ctx.fillRect(p, 0, s, cssH);
+                return;
+            }
+            const p = syToScreen(i);
+            if (p + s >= 0 && p <= cssH) ctx.fillRect(0, p, cssW, s);
+        }
+
+        // Predicted strips light, marked strips solid, repeat edges dashed.
+        function drawPattern(ctx) {
+            if (hideMarks) return;
+            const cut = els.patAction.value === "cut";
+            ctx.save();
+            ctx.globalAlpha = els.markAlpha.value / 100;
+            for (const axis of ["v", "h"]) {
+                const r = patCache[axis];
+                if (!r) continue;
+
+                ctx.fillStyle = cut ? COLOR.hitCut : COLOR.hitDup;
+                for (const i of r.hits) fillStrip(ctx, axis, i);
+                ctx.fillStyle = cut ? COLOR.mark : COLOR.markDup;
+                for (const i of r.marks) fillStrip(ctx, axis, i);
+
+                if (axis === patAxis) drawPeriods(ctx, axis, r);
+                if (zoom >= LABEL_ZOOM) drawLabels(ctx, axis, r.marks);
+            }
+            ctx.restore();
+        }
+
+        function drawPeriods(ctx, axis, r) {
+            const lo = Math.max(0, Math.floor(axis === "v" ? ox : oy));
+            const hi = Math.min(r.len, lo + Math.ceil((axis === "v" ? cssW : cssH) / zoom) + 1);
+            ctx.save();
+            ctx.strokeStyle = COLOR.period;
+            ctx.lineWidth = 2;
+            ctx.setLineDash([6, 4]);
+            ctx.beginPath();
+            for (let p = r.boundary + Math.ceil((lo - r.boundary) / r.P) * r.P; p <= hi; p += r.P) {
+                if (axis === "v") { const x = Math.round(sxToScreen(p)); ctx.moveTo(x, 0); ctx.lineTo(x, cssH); }
+                else { const y = Math.round(syToScreen(p)); ctx.moveTo(0, y); ctx.lineTo(cssW, y); }
+            }
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        // 1-based strip numbers on the marks.
+        function drawLabels(ctx, axis, marks) {
+            ctx.save();
+            ctx.font = LABEL_FONT;
+            ctx.textAlign = axis === "v" ? "center" : "left";
+            ctx.textBaseline = "middle";
+            ctx.lineWidth = 3;
+            ctx.strokeStyle = "#000";
+            ctx.fillStyle = "#fff";
+            for (const m of marks) {
+                const x = axis === "v" ? sxToScreen(m) + zoom / 2 : 4;
+                const y = axis === "v" ? 10 : syToScreen(m) + zoom / 2;
+                ctx.strokeText(m + 1, x, y);
+                ctx.fillText(m + 1, x, y);
+            }
+            ctx.restore();
+        }
+
         function hoveredPixel() {
-            const x = Math.floor(ox + mouse.x / zoom);
-            const y = Math.floor(oy + mouse.y / zoom);
-            return { x, y };
+            return { x: Math.floor(ox + mouse.x / zoom), y: Math.floor(oy + mouse.y / zoom) };
         }
 
         function drawHover(ctx) {
-            if (!mouse.inside || mode === "pan" || panKey) return;
+            if (drag) { drawDrag(ctx); return; }
+            const kind = modeKind(mode);
+            if (!mouse.inside || kind === "pan" || kind === "crop" || panKey) return;
             const { x, y } = hoveredPixel();
-            const add = mode === "addV" || mode === "addH";
-            ctx.fillStyle = add ? "rgba(132,197,115,0.5)" : "rgba(255,210,76,0.45)";
-            if ((mode === "cutV" || mode === "addV") && x >= 0 && x < work.w) ctx.fillRect(sxToScreen(x), 0, zoom, cssH);
-            else if ((mode === "cutH" || mode === "addH") && y >= 0 && y < work.h) ctx.fillRect(0, syToScreen(y), cssW, zoom);
+            const axis = modeAxis(mode);
+            const i = axis === "v" ? x : y;
+            if (i < 0 || i >= (axis === "v" ? work.w : work.h)) return;
+            ctx.fillStyle = { cut: COLOR.hoverCut, add: COLOR.hoverAdd, mark: COLOR.hoverMark }[kind];
+            fillStrip(ctx, axis, i);
+        }
+
+        function drawTag(ctx, text, x, y) {
+            ctx.save();
+            ctx.font = LABEL_FONT;
+            ctx.textBaseline = "top";
+            ctx.lineWidth = 3;
+            ctx.strokeStyle = "#000";
+            ctx.fillStyle = "#fff";
+            ctx.strokeText(text, x, y);
+            ctx.fillText(text, x, y);
+            ctx.restore();
+        }
+
+        // Range cut shows the strips about to go. Crop shades what is outside the box.
+        function drawDrag(ctx) {
+            const r = dragRect();
+            if (drag.kind === "cut") {
+                const v = drag.axis === "v";
+                const lo = v ? r.x0 : r.y0, hi = v ? r.x1 : r.y1, n = hi - lo + 1;
+                ctx.fillStyle = COLOR.rangeCut;
+                if (v) ctx.fillRect(sxToScreen(lo), 0, n * zoom, cssH);
+                else ctx.fillRect(0, syToScreen(lo), cssW, n * zoom);
+                const label = `cut ${v ? "col" : "row"} ${lo + 1}-${hi + 1} (${n})`;
+                drawTag(ctx, label, v ? sxToScreen(lo) + 4 : 4, v ? 4 : syToScreen(lo) + 4);
+                return;
+            }
+
+            const x = sxToScreen(r.x0), y = syToScreen(r.y0);
+            const w = (r.x1 - r.x0 + 1) * zoom, h = (r.y1 - r.y0 + 1) * zoom;
+            ctx.fillStyle = COLOR.cropShade;
+            ctx.fillRect(0, 0, cssW, y);
+            ctx.fillRect(0, y + h, cssW, cssH - y - h);
+            ctx.fillRect(0, y, x, h);
+            ctx.fillRect(x + w, y, cssW - x - w, h);
+            ctx.strokeStyle = COLOR.cropEdge;
+            ctx.lineWidth = 1.5;
+            ctx.strokeRect(x, y, w, h);
+            drawTag(ctx, `${r.x1 - r.x0 + 1} × ${r.y1 - r.y0 + 1}`, x + 4, y + 4);
+        }
+
+        // Drag corners clamped to the image, sorted low to high.
+        function dragRect() {
+            const cx = v => Math.max(0, Math.min(work.w - 1, v));
+            const cy = v => Math.max(0, Math.min(work.h - 1, v));
+            const { a, b } = drag;
+            return {
+                x0: cx(Math.min(a.x, b.x)), x1: cx(Math.max(a.x, b.x)),
+                y0: cy(Math.min(a.y, b.y)), y1: cy(Math.max(a.y, b.y))
+            };
+        }
+
+        function endDrag() {
+            const d = drag, r = dragRect();
+            drag = null;
+            if (d.kind === "crop") { cropTo(r); return; }
+            const lo = d.axis === "v" ? r.x0 : r.y0, hi = d.axis === "v" ? r.x1 : r.y1;
+            if (lo === hi) strip(d.axis, lo, false);
+            else cutRange(d.axis, lo, hi);
         }
 
         // Pointer handling
@@ -854,295 +1128,404 @@
             const r = els.view.getBoundingClientRect();
             return { x: e.clientX - r.left, y: e.clientY - r.top };
         }
+
+        function updateHoverStat() {
+            if (!work || !mouse.inside) { els.hoverStat.textContent = ""; return; }
+            const { x, y } = hoveredPixel();
+            const inX = x >= 0 && x < work.w, inY = y >= 0 && y < work.h;
+            els.hoverStat.textContent = inX && inY ? `col ${x + 1}  row ${y + 1}` : "";
+        }
+
         els.view.addEventListener("mousemove", e => {
-            const m = viewMouse(e); mouse.x = m.x; mouse.y = m.y; mouse.inside = true;
+            const m = viewMouse(e);
+            mouse.x = m.x; mouse.y = m.y; mouse.inside = true;
             if (panning && lastPan) {
                 ox -= (m.x - lastPan.x) / zoom; oy -= (m.y - lastPan.y) / zoom;
-                lastPan = m; clampView();
+                lastPan = m;
+                clampView();
             }
+            updateHoverStat();
             render();
         });
-        els.view.addEventListener("mouseleave", () => { mouse.inside = false; render(); });
+        els.view.addEventListener("mouseleave", () => { mouse.inside = false; updateHoverStat(); render(); });
         els.view.addEventListener("mousedown", e => {
-            const m = viewMouse(e); mouse.x = m.x; mouse.y = m.y;
-            if (mode === "pan" || panKey || e.button === 1 || e.button === 2) {
-                panning = true; lastPan = m; els.view.classList.add("panning"); e.preventDefault(); return;
+            if (document.activeElement) document.activeElement.blur();
+            const m = viewMouse(e);
+            mouse.x = m.x; mouse.y = m.y;
+            if (!work) return;
+
+            const kind = modeKind(mode);
+            if (kind === "pan" || panKey || e.button === 1 || e.button === 2) {
+                panning = true; lastPan = m;
+                els.view.classList.add("panning");
+                e.preventDefault();
+                return;
             }
             if (e.button !== 0) return;
-            const { x, y } = hoveredPixel();
-            if (mode === "cutV") doCut("v", x, false);
-            else if (mode === "addV") doCut("v", x, true);
-            else if (mode === "cutH") doCut("h", y, false);
-            else if (mode === "addH") doCut("h", y, true);
+
+            const p = hoveredPixel();
+            const axis = modeAxis(mode), i = axis === "v" ? p.x : p.y;
+            if (kind === "crop" || kind === "cut") { drag = { kind, axis, a: p, b: p }; render(); return; }
+            if (kind === "mark") toggleMark(axis, i);
+            else strip(axis, i, true);
         });
         els.view.addEventListener("contextmenu", e => e.preventDefault());
-        window.addEventListener("mouseup", () => { panning = false; lastPan = null; els.view.classList.remove("panning"); });
+
+        // Drags track the window so they can run past the editor edge.
+        window.addEventListener("mousemove", e => {
+            if (!drag) return;
+            const m = viewMouse(e);
+            mouse.x = m.x; mouse.y = m.y;
+            drag.b = hoveredPixel();
+            render();
+        });
+        window.addEventListener("mouseup", e => {
+            panning = false; lastPan = null; els.view.classList.remove("panning");
+            if (drag && e.button === 0) endDrag();
+        });
 
         els.view.addEventListener("wheel", e => {
             e.preventDefault();
+            if (!work) return;
             const m = viewMouse(e);
-            const beforeX = ox + m.x / zoom, beforeY = oy + m.y / zoom;
-            const factor = e.deltaY < 0 ? 1.2 : 1 / 1.2;
-            let nz = zoom * factor;
-            nz = Math.max(0.2, Math.min(64, nz));
-            if (nz >= 1) nz = Math.round(nz);
-            zoom = nz;
-            ox = beforeX - m.x / zoom; oy = beforeY - m.y / zoom;
-            els.zoom.value = Math.min(48, Math.max(1, Math.round(zoom)));
-            els.zoomVal.textContent = (Math.round(zoom * 10) / 10) + "x";
-            clampView(); render();
+            stepZoom(e.deltaY < 0 ? 1 : -1, ZOOM_STEP, m.x, m.y);
         }, { passive: false });
 
-        els.zoom.addEventListener("input", () => {
-            const nz = parseInt(els.zoom.value);
-            const cx = ox + (cssW / 2) / zoom, cy = oy + (cssH / 2) / zoom;
-            zoom = nz; els.zoomVal.textContent = nz + "x";
-            ox = cx - (cssW / 2) / zoom; oy = cy - (cssH / 2) / zoom;
-            clampView(); render();
+        els.zoom.addEventListener("input", () => setZoom(parseInt(els.zoom.value)));
+
+        // Modes
+        function setMode(m) {
+            mode = m;
+            [...els.modeSeg.children].forEach(b => b.classList.toggle("active", b.dataset.mode === m));
+            els.view.classList.toggle("pan", modeKind(m) === "pan");
+            if (modeKind(m) === "mark") setPatAxis(modeAxis(m));
+            render();
+        }
+        els.modeSeg.addEventListener("click", e => {
+            const b = e.target.closest("button");
+            if (b) setMode(b.dataset.mode);
         });
 
+        // Keyboard
+        // Shortcuts stay live on checkboxes and sliders, only text entry blocks them.
         function typingInField() {
             const a = document.activeElement;
-            return a && (a.tagName === "INPUT" || a.tagName === "TEXTAREA" || a.tagName === "SELECT");
+            if (!a) return false;
+            if (a.tagName === "TEXTAREA" || a.tagName === "SELECT") return true;
+            return a.tagName === "INPUT" && (a.type === "text" || a.type === "number");
         }
+
+        function isPanKey(e) { return e.code === "Space" || e.code === "KeyH"; }
+
+        // Hold M to peek under the markers. They stay marked.
+        function setHideMarks(on) {
+            if (hideMarks === on) return;
+            hideMarks = on;
+            render();
+        }
+
         document.addEventListener("keydown", e => {
-            if (e.code === "KeyH" && !typingInField() && !e.ctrlKey && !e.metaKey && !e.altKey) {
-                panKey = true; els.view.classList.add("pan");
-            }
-            if ((e.ctrlKey || e.metaKey) && e.key === "z") { e.preventDefault(); undo(); }
-        });
-        document.addEventListener("keyup", e => {
-            if (e.code === "KeyH") { panKey = false; if (mode !== "pan") els.view.classList.remove("pan"); }
-        });
+            if (typingInField()) return;
+            if ((e.ctrlKey || e.metaKey) && e.code === "KeyZ") { e.preventDefault(); undo(); return; }
+            if (e.ctrlKey || e.metaKey || e.altKey) return;
 
-        els.modeSeg.addEventListener("click", e => {
-            const b = e.target.closest("button"); if (!b) return;
-            mode = b.dataset.mode;
-            [...els.modeSeg.children].forEach(x => x.classList.toggle("active", x === b));
-            els.view.className = mode === "pan" ? "pan" : "cut";
-            render();
-        });
-
-        [els.showGrid, els.stepN, els.offX, els.offY].forEach(el =>
-            el.addEventListener("input", () => { render(); updateInfo(); }));
-
-        // Info / alignment
-        function updateInfo() {
-            if (!work) return;
-            els.imgStat.textContent = `image: ${work.w} x ${work.h} px`;
-            const N = Math.max(2, parseInt(els.stepN.value) || 4);
-            const offX = Math.max(0, parseInt(els.offX.value) || 0);
-            const offY = Math.max(0, parseInt(els.offY.value) || 0);
-            const rw = (work.w - offX) % N, rh = (work.h - offY) % N;
-            const cols = Math.floor((work.w - offX) / N), rows = Math.floor((work.h - offY) / N);
-            const clean = rw === 0 && rh === 0;
-            els.alignStat.innerHTML = clean
-                ? `<span class="ok">aligned: ${cols} x ${rows} blocks, clean multiples of ${N}</span>`
-                : `<span class="warn">not aligned: width leaves ${rw}, height leaves ${rh} extra px</span>`;
-            ivRefresh();
-        }
-
-        // Interval cutter
-        // Removes (or duplicates) one strip per fixed interval, for upscales where
-        // an extra strip lands on a regular beat (blocks reading 4,5,4,5...).
-        const iv = {
-            v: {
-                on: els.ivColOn, period: els.ivColPeriod, pos: els.ivColPos, off: els.ivColOff,
-                snap: els.ivColSnap, action: els.ivColAction, stat: els.ivColStat, apply: els.ivColApply
-            },
-            h: {
-                on: els.ivRowOn, period: els.ivRowPeriod, pos: els.ivRowPos, off: els.ivRowOff,
-                snap: els.ivRowSnap, action: els.ivRowAction, stat: els.ivRowStat, apply: els.ivRowApply
-            }
-        };
-        const ivCache = { v: [], h: [] };
-
-        function ivRead(axis) {
-            const g = iv[axis];
-            return {
-                on: g.on.checked,
-                period: Math.max(2, parseInt(g.period.value) || 2),
-                pos: Math.max(0, parseInt(g.pos.value) || 0),
-                off: Math.max(0, parseInt(g.off.value) || 0),
-                snap: g.snap.checked,
-                action: g.action.value
-            };
-        }
-
-        // A strip is a safe cut when it is an exact copy of the strip before it.
-        function isDupCol(x) {
-            if (x <= 0 || x >= work.w) return false;
-            const { w, h, data } = work;
-            for (let y = 0; y < h; y++) {
-                const i = (y * w + x) * 4, j = i - 4;
-                if (data[i] !== data[j] || data[i + 1] !== data[j + 1] ||
-                    data[i + 2] !== data[j + 2] || data[i + 3] !== data[j + 3]) return false;
-            }
-            return true;
-        }
-        function isDupRow(y) {
-            if (y <= 0 || y >= work.h) return false;
-            const rb = work.w * 4, d = work.data, i0 = y * rb, j0 = i0 - rb;
-            for (let k = 0; k < rb; k++) if (d[i0 + k] !== d[j0 + k]) return false;
-            return true;
-        }
-        function snapToDup(axis, x, lo, hi) {
-            const isDup = axis === "v" ? isDupCol : isDupRow;
-            if (isDup(x)) return x;
-            for (let d = 1; d < hi - lo; d++) {
-                if (x + d < hi && isDup(x + d)) return x + d;
-                if (x - d >= lo && isDup(x - d)) return x - d;
-            }
-            return x;
-        }
-
-        function ivCompute(axis) {
-            if (!work) return [];
-            const c = ivRead(axis);
-            const len = axis === "v" ? work.w : work.h;
-            const pos = Math.min(c.pos, c.period - 1);
-            const out = [];
-            for (let s = c.off; s + c.period <= len; s += c.period) {
-                let x = s + pos;
-                if (c.snap) x = snapToDup(axis, x, s, s + c.period);
-                out.push(x);
-            }
-            return out;
-        }
-
-        function ivRefresh() {
-            if (!work) return;
-            ivCache.v = ivCompute("v");
-            ivCache.h = ivCompute("h");
-            ivStat("v"); ivStat("h");
-            render();
-        }
-
-        function ivStat(axis) {
-            const g = iv[axis], c = ivRead(axis), hits = ivCache[axis];
-            if (!hits.length) {
-                g.stat.textContent = "no full interval in range";
-                g.apply.disabled = true;
+            if (isPanKey(e)) {
+                e.preventDefault();
+                panKey = true;
+                els.view.classList.add("pan");
+                render();
                 return;
             }
-            g.apply.disabled = false;
-            const len = axis === "v" ? work.w : work.h;
-            const newLen = c.action === "cut" ? len - hits.length : len + hits.length;
-            const N = Math.max(2, parseInt(els.stepN.value) || 4);
-            const gOff = Math.max(0, parseInt((axis === "v" ? els.offX : els.offY).value) || 0);
-            const r = (newLen - gOff) % N;
-            const verb = c.action === "cut" ? "cuts" : "adds";
-            g.stat.innerHTML = `${verb} ${hits.length} &rarr; ${newLen} px ` +
-                (r === 0 ? `<span class="ok">(/${N} ok)</span>`
-                    : `<span class="warn">(/${N} leaves ${r})</span>`);
-        }
+            if (MODE_KEYS[e.code]) { setMode(MODE_KEYS[e.code]); return; }
+            if (e.code === "KeyM") { setHideMarks(true); return; }
 
-        function drawIntervalPreview(ctx) {
-            if (!work) return;
-            for (const axis of ["v", "h"]) {
-                const g = iv[axis];
-                if (!g.on.checked || !ivCache[axis].length) continue;
-                ctx.fillStyle = g.action.value === "cut" ? "rgba(255,92,92,0.45)" : "rgba(132,197,115,0.5)";
-                const size = Math.max(1, zoom);
-                for (const i of ivCache[axis]) {
-                    if (axis === "v") {
-                        const px = sxToScreen(i);
-                        if (px + size >= 0 && px <= cssW) ctx.fillRect(px, 0, size, cssH);
-                    } else {
-                        const py = syToScreen(i);
-                        if (py + size >= 0 && py <= cssH) ctx.fillRect(0, py, cssW, size);
-                    }
-                }
+            switch (e.code) {
+                case "KeyG": els.showGrid.checked = !els.showGrid.checked; render(); break;
+                case "KeyR":
+                    if (!refWork) return;
+                    els.showRef.checked = !els.showRef.checked;
+                    updateInfo(); render();
+                    break;
+                case "KeyF": fitView(); break;
+                case "Equal": case "NumpadAdd": stepZoom(1, ZOOM_KEY_STEP); break;
+                case "Minus": case "NumpadSubtract": stepZoom(-1, ZOOM_KEY_STEP); break;
+                case "Enter": case "NumpadEnter": e.preventDefault(); patApply(patAxis); break;
+                case "Escape":
+                    if (drag) { drag = null; render(); break; }
+                    clearMarks();
+                    break;
             }
-        }
-
-        // Bulk strip ops: one pass over the image instead of one removeCol per cut.
-        function removeCols(xs) {
-            const { w, h, data } = work; const nw = w - xs.length;
-            const drop = new Uint8Array(w); for (const x of xs) drop[x] = 1;
-            const keep = new Int32Array(nw);
-            let k = 0; for (let x = 0; x < w; x++) if (!drop[x]) keep[k++] = x;
-            const nd = new Uint8ClampedArray(nw * h * 4);
-            for (let y = 0; y < h; y++) {
-                const ro = y * w * 4, dof = y * nw * 4;
-                for (let i = 0; i < nw; i++) {
-                    const si = ro + keep[i] * 4, di = dof + i * 4;
-                    nd[di] = data[si]; nd[di + 1] = data[si + 1];
-                    nd[di + 2] = data[si + 2]; nd[di + 3] = data[si + 3];
-                }
-            }
-            work = { w: nw, h, data: nd };
-        }
-        function removeRows(ys) {
-            const { w, h, data } = work; const rb = w * 4;
-            const drop = new Uint8Array(h); for (const y of ys) drop[y] = 1;
-            const nd = new Uint8ClampedArray((h - ys.length) * rb);
-            let dy = 0;
-            for (let y = 0; y < h; y++) {
-                if (drop[y]) continue;
-                nd.set(data.subarray(y * rb, (y + 1) * rb), dy * rb); dy++;
-            }
-            work = { w, h: h - ys.length, data: nd };
-        }
-        function dupCols(xs) {
-            const { w, h, data } = work; const nw = w + xs.length;
-            const dup = new Uint8Array(w); for (const x of xs) dup[x] = 1;
-            const map = new Int32Array(nw);
-            let k = 0; for (let x = 0; x < w; x++) { map[k++] = x; if (dup[x]) map[k++] = x; }
-            const nd = new Uint8ClampedArray(nw * h * 4);
-            for (let y = 0; y < h; y++) {
-                const ro = y * w * 4, dof = y * nw * 4;
-                for (let i = 0; i < nw; i++) {
-                    const si = ro + map[i] * 4, di = dof + i * 4;
-                    nd[di] = data[si]; nd[di + 1] = data[si + 1];
-                    nd[di + 2] = data[si + 2]; nd[di + 3] = data[si + 3];
-                }
-            }
-            work = { w: nw, h, data: nd };
-        }
-        function dupRows(ys) {
-            const { w, h, data } = work; const rb = w * 4;
-            const dup = new Uint8Array(h); for (const y of ys) dup[y] = 1;
-            const nd = new Uint8ClampedArray((h + ys.length) * rb);
-            let dy = 0;
-            for (let y = 0; y < h; y++) {
-                nd.set(data.subarray(y * rb, (y + 1) * rb), dy * rb); dy++;
-                if (dup[y]) { nd.set(data.subarray(y * rb, (y + 1) * rb), dy * rb); dy++; }
-            }
-            work = { w, h: h + ys.length, data: nd };
-        }
-
-        function ivApply(axis) {
-            if (!work) return;
-            const c = ivRead(axis);
-            const hits = [...new Set(ivCompute(axis))].sort((a, b) => a - b);
-            if (!hits.length) return;
-            pushUndo({ t: "full", w: work.w, h: work.h, data: new Uint8ClampedArray(work.data) });
-            if (c.action === "cut") axis === "v" ? removeCols(hits) : removeRows(hits);
-            else axis === "v" ? dupCols(hits) : dupRows(hits);
-            iv[axis].on.checked = false;
-            syncWorkCanvas(); clampView(); render(); updateInfo();
-        }
-
-        ["v", "h"].forEach(axis => {
-            const g = iv[axis];
-            g.period.addEventListener("input", () => {
-                const P = Math.max(2, parseInt(g.period.value) || 2);
-                g.pos.value = P - 1;
-                ivRefresh();
-            });
-            [g.pos, g.off].forEach(el => el.addEventListener("input", ivRefresh));
-            [g.snap, g.on].forEach(el => el.addEventListener("change", ivRefresh));
-            g.action.addEventListener("change", ivRefresh);
-            g.apply.addEventListener("click", () => ivApply(axis));
         });
+        document.addEventListener("keyup", e => {
+            if (e.code === "KeyM") setHideMarks(false);
+            if (!isPanKey(e)) return;
+            if (!typingInField()) e.preventDefault();
+            panKey = false;
+            if (modeKind(mode) !== "pan") els.view.classList.remove("pan");
+            render();
+        });
+
+        [els.showGrid, els.stepN, els.offX, els.offY].forEach(el => el.addEventListener("input", refresh));
+        els.showRef.addEventListener("change", () => { updateInfo(); render(); });
+        els.refAlpha.addEventListener("input", () => {
+            els.refAlphaVal.textContent = els.refAlpha.value + "%";
+            render();
+        });
+        els.markAlpha.addEventListener("input", () => {
+            els.markAlphaVal.textContent = els.markAlpha.value + "%";
+            render();
+        });
+        window.addEventListener("blur", () => { setHideMarks(false); drag = null; });
+
+        // Status bar
+        function updateInfo() {
+            if (!work) return;
+            els.imgStat.textContent = `${work.w} × ${work.h} px`;
+            const N = gridN(), offX = gridOff("v"), offY = gridOff("h");
+            const rw = mod(work.w - offX, N), rh = mod(work.h - offY, N);
+            const clean = rw === 0 && rh === 0;
+            els.alignStat.className = clean ? "ok" : "warn";
+            els.alignStat.textContent = clean
+                ? `aligned ${Math.floor((work.w - offX) / N)} × ${Math.floor((work.h - offY) / N)} blocks`
+                : `not aligned, extra w ${rw} h ${rh}`;
+            els.refBadge.textContent = showingRef() ? "showing reference (R)" : "";
+        }
+
+        // Pattern cutter
+        // The user marks extra strips, the tool finds the repeat length and
+        // predicts the rest. Marks 7, 16, 25, 28 every 28 also hit 35, 44, 53, 56.
+
+        // Exact copy of the strip before it. Judged on the reference when
+        // loaded because flat source colors make most strips look like copies.
+        function isDup(axis, i) {
+            const { w, h, px } = refWork || work;
+            if (axis === "v") {
+                if (i <= 0 || i >= w) return false;
+                for (let y = 0; y < h; y++) if (px[y * w + i] !== px[y * w + i - 1]) return false;
+                return true;
+            }
+            if (i <= 0 || i >= h) return false;
+            const a = i * w, b = a - w;
+            for (let x = 0; x < w; x++) if (px[a + x] !== px[b + x]) return false;
+            return true;
+        }
+
+        function snapDup(axis, i) {
+            if (isDup(axis, i)) return i;
+            for (let d = 1; d <= SNAP_RADIUS; d++) {
+                if (isDup(axis, i + d)) return i + d;
+                if (isDup(axis, i - d)) return i - d;
+            }
+            return i;
+        }
+
+        // How many marks reappear one period P later, or -1 when any mark
+        // inside lo..hi lacks its partner P away.
+        function periodPairs(marks, set, P, lo, hi) {
+            let pairs = 0;
+            for (const m of marks) {
+                if (m + P <= hi) {
+                    if (!set.has(m + P)) return -1;
+                    pairs++;
+                }
+                if (m - P >= lo && !set.has(m - P)) return -1;
+            }
+            return pairs;
+        }
+
+        // Prefer a repeat the user marked twice, e.g. 9, 18, 27 gives 9.
+        // Otherwise the first repeat starts at the grid origin, e.g. 7, 16, 25, 28 gives 28.
+        function inferPeriod(marks, origin) {
+            const first = marks[0], last = marks[marks.length - 1];
+            const set = new Set(marks);
+            for (let P = MIN_PERIOD; P <= last - first; P++)
+                if (periodPairs(marks, set, P, first, last) >= MIN_REPEAT_PAIRS) return { P, how: "repeat" };
+
+            const edge = Math.min(origin, first) - 1;
+            const withEdge = [edge, ...marks];
+            set.add(edge);
+            for (let P = MIN_PERIOD; P <= last - edge; P++)
+                if (periodPairs(withEdge, set, P, edge, last) >= 1) return { P, how: "edge" };
+            return { P: Math.max(MIN_PERIOD, last - edge), how: "edge" };
+        }
+
+        function patCompute(axis) {
+            if (!work) return null;
+            const st = pat[axis];
+            const len = axis === "v" ? work.w : work.h;
+            const marks = st.marks.filter(m => m < len);
+            if (!marks.length) return null;
+
+            let how = "manual";
+            if (st.auto) {
+                const r = inferPeriod(marks, gridOff(axis));
+                st.P = r.P; how = r.how;
+            }
+            const P = Math.max(MIN_PERIOD, st.P || MIN_PERIOD);
+
+            // Position of each mark inside its repeat, relative to the first mark.
+            const ref = marks[0];
+            const phases = new Set(marks.map(m => mod(m - ref, P)));
+            const markSet = new Set(marks);
+            const snap = els.patSnap.checked && els.patAction.value === "cut";
+
+            const hits = new Set();
+            for (let x = 0; x < len; x++) {
+                if (!phases.has(mod(x - ref, P))) continue;
+                hits.add(snap && !markSet.has(x) ? snapDup(axis, x) : x);
+            }
+
+            // Repeat edges sit right after the last mark of the first repeat.
+            const firstRep = marks.filter(m => m < ref + P);
+            const boundary = mod(firstRep[firstRep.length - 1] + 1, P);
+            return { P, how, ref, phases, marks, firstRep, boundary, len, hits: [...hits].sort((a, b) => a - b) };
+        }
+
+        function patRefresh() {
+            patCache.v = patCompute("v");
+            patCache.h = patCompute("h");
+            patPanel();
+        }
+
+        function patPanel() {
+            const st = pat[patAxis], r = patCache[patAxis];
+            if (document.activeElement !== els.patCuts) els.patCuts.value = st.marks.map(m => m + 1).join(", ");
+            if (document.activeElement !== els.patPeriod) els.patPeriod.value = r ? r.P : "";
+            els.patAuto.checked = st.auto;
+            els.patApply.disabled = !r;
+            els.patClear.disabled = !st.marks.length;
+            els.patExplain.innerHTML = r ? patExplain(patAxis, r) : patHint(patAxis);
+            drawRibbon(r);
+        }
+
+        function patHint(axis) {
+            const noun = axis === "v" ? "column" : "row";
+            const key = axis === "v" ? 3 : 6;
+            return `Pick <b>mark ${axis === "v" ? "col" : "row"}</b> (${key}) and click each extra ${noun} ` +
+                `of one repeat. The rest is predicted.`;
+        }
+
+        function patExplain(axis, r) {
+            const cut = els.patAction.value === "cut";
+            const noun = (axis === "v" ? "column" : "row") + (r.firstRep.length > 1 ? "s" : "");
+            const lastFirst = r.firstRep[r.firstRep.length - 1];
+            const later = r.hits.filter(x => x > lastFirst);
+            const next = later.slice(0, NEXT_SHOWN).map(x => x + 1).join(", ");
+            const more = later.length > NEXT_SHOWN ? " …" : "";
+
+            const newLen = cut ? r.len - r.hits.length : r.len + r.hits.length;
+            const N = gridN(), rem = mod(newLen - gridOff(axis), N);
+            const fit = rem === 0 ? `<span class="ok">fits block ${N}</span>` : `<span class="warn">${rem} px over block ${N}</span>`;
+
+            const edge = gridOff(axis) ? "grid offset" : axis === "v" ? "left edge" : "top edge";
+            const how = {
+                repeat: "length read from your repeated marks",
+                edge: `length counted from the ${edge}. Mark a 2nd repeat to override.`,
+                manual: "length set by hand"
+            }[r.how];
+
+            return `<b>${cut ? "Cut" : "Duplicate"} ${noun} ${r.firstRep.map(m => m + 1).join(", ")}</b><br>` +
+                `repeat every <b>${r.P}</b> px` + (next ? ` → ${next}${more}` : "") + `<br>` +
+                `${r.hits.length} total, ${r.len} → ${newLen} px, ${fit}<br>` +
+                `<span class="dim">${how}</span>`;
+        }
+
+        // Two repeats as a pixel strip, cut cells colored, second repeat dimmer.
+        function drawRibbon(r) {
+            const cv = els.patRibbon;
+            cv.hidden = !r;
+            if (!r) return;
+
+            const avail = cv.parentElement.clientWidth;
+            const reps = Math.floor(avail / (2 * r.P)) >= RIBBON_MIN_CELL ? 2 : 1;
+            const cell = Math.max(1, Math.floor(avail / (reps * r.P)));
+            const n = Math.min(reps * r.P, Math.floor(avail / cell));
+            cv.width = n * cell;
+            cv.height = RIBBON_H;
+
+            const ctx = cv.getContext("2d");
+            const cut = els.patAction.value === "cut";
+            for (let k = 0; k < n; k++) {
+                const hit = r.phases.has(mod(r.boundary + k - r.ref, r.P));
+                const later = k >= r.P;
+                if (hit && cut) ctx.fillStyle = later ? COLOR.ribbonCutNext : COLOR.ribbonCut;
+                else if (hit) ctx.fillStyle = later ? COLOR.ribbonDupNext : COLOR.ribbonDup;
+                else ctx.fillStyle = k % 2 ? COLOR.ribbonB : COLOR.ribbonA;
+                ctx.fillRect(k * cell, 0, cell, RIBBON_H);
+            }
+            if (reps === 2) {
+                ctx.fillStyle = COLOR.period;
+                ctx.fillRect(r.P * cell - 1, 0, 2, RIBBON_H);
+            }
+        }
+
+        function setPatAxis(a) {
+            patAxis = a;
+            [...els.patAxisSeg.children].forEach(b => b.classList.toggle("active", b.dataset.axis === a));
+            if (work) { patPanel(); render(); }
+        }
+
+        function toggleMark(axis, i) {
+            const len = axis === "v" ? work.w : work.h;
+            if (i < 0 || i >= len) return;
+            const st = pat[axis];
+            st.marks = st.marks.includes(i) ? st.marks.filter(m => m !== i) : [...st.marks, i].sort((a, b) => a - b);
+            setPatAxis(axis);
+            patRefresh();
+            render();
+        }
+
+        function clearMarks() {
+            pat[patAxis].marks = [];
+            refresh();
+        }
+
+        function patApply(axis) {
+            const r = patCache[axis];
+            if (!r || !r.hits.length) return;
+            const cut = els.patAction.value === "cut";
+            const map = axis === "v" ? cols : rows;
+            if (cut && r.hits.length >= map.length) return;
+
+            pushUndo({ marks: { axis, list: pat[axis].marks.slice() } });
+            const hit = new Set(r.hits);
+            const next = [];
+            for (let i = 0; i < map.length; i++) {
+                if (!cut || !hit.has(i)) next.push(map[i]);
+                if (!cut && hit.has(i)) next.push(map[i]);
+            }
+            if (axis === "v") cols = next; else rows = next;
+            pat[axis].marks = [];
+            rebuild();
+        }
+
+        els.patAxisSeg.addEventListener("click", e => {
+            const b = e.target.closest("button");
+            if (b) setMode(b.dataset.axis === "v" ? "markV" : "markH");
+        });
+        els.patCuts.addEventListener("change", () => {
+            if (!work) return;
+            const len = patAxis === "v" ? work.w : work.h;
+            const nums = els.patCuts.value.split(/[^0-9]+/).map(Number).filter(n => n >= 1 && n <= len);
+            pat[patAxis].marks = [...new Set(nums.map(n => n - 1))].sort((a, b) => a - b);
+            refresh();
+        });
+        els.patPeriod.addEventListener("input", () => {
+            const P = parseInt(els.patPeriod.value);
+            if (!(P >= MIN_PERIOD)) return;
+            Object.assign(pat[patAxis], { P, auto: false });
+            refresh();
+        });
+        els.patAuto.addEventListener("change", () => { pat[patAxis].auto = els.patAuto.checked; refresh(); });
+        [els.patSnap, els.patAction].forEach(el => el.addEventListener("change", refresh));
+        els.patApply.addEventListener("click", () => patApply(patAxis));
+        els.patClear.addEventListener("click", clearMarks);
 
         // Reduce
         let outData = null, nC = 0, nR = 0;
         function reduce() {
-            const N = Math.max(2, parseInt(els.stepN.value) || 4);
-            const offX = Math.max(0, parseInt(els.offX.value) || 0);
-            const offY = Math.max(0, parseInt(els.offY.value) || 0);
+            if (!work) return;
+            const N = gridN(), offX = gridOff("v"), offY = gridOff("h");
             nC = Math.floor((work.w - offX) / N);
             nR = Math.floor((work.h - offY) / N);
             if (nC < 1 || nR < 1) return;
@@ -1189,15 +1572,15 @@
             ctx.drawImage(base, 0, 0, nC * scale, nR * scale); return c;
         }
         function renderPreview() {
-            const base = outCanvas();
-            const target = 320;
-            const scale = Math.max(1, Math.floor(target / Math.max(nC, nR)));
-            const pv = els.previewCanvas; pv.width = nC * scale; pv.height = nR * scale;
+            const scale = Math.max(1, Math.floor(PREVIEW_MAX / Math.max(nC, nR)));
+            const pv = els.previewCanvas;
+            pv.hidden = false;
+            pv.width = nC * scale; pv.height = nR * scale;
             const ctx = pv.getContext("2d"); ctx.imageSmoothingEnabled = false;
-            ctx.drawImage(base, 0, 0, nC * scale, nR * scale);
+            ctx.drawImage(outCanvas(), 0, 0, nC * scale, nR * scale);
             const colors = new Set();
             for (let i = 0; i < outData.length; i += 4) colors.add((outData[i] << 16) | (outData[i + 1] << 8) | outData[i + 2]);
-            els.outStat.textContent = `${nC} x ${nR} px  -  ${colors.size} colors`;
+            els.outStat.textContent = `${nC} × ${nR} px, ${colors.size} colors`;
         }
 
         els.downloadPng.addEventListener("click", () => {
@@ -1218,12 +1601,15 @@
             URL.revokeObjectURL(url);
         });
         els.copyBtn.addEventListener("click", async () => {
+            const flash = t => { els.copyBtn.textContent = t; setTimeout(() => els.copyBtn.textContent = "Copy", COPY_RESET_MS); };
             try {
                 const blob = await new Promise(res => scaledCanvas(parseInt(els.scale.value)).toBlob(res, "image/png"));
                 await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
-                els.copyBtn.textContent = "Copied"; setTimeout(() => els.copyBtn.textContent = "Copy", 1200);
-            } catch { els.copyBtn.textContent = "Copy failed"; setTimeout(() => els.copyBtn.textContent = "Copy", 1200); }
+                flash("Copied");
+            } catch { flash("Copy failed"); }
         });
+
+        patPanel();
     </script>
 </body>
 
