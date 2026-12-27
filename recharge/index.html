@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <link rel="icon" href="../images/romero.ico" type="image/x-icon" />
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Recharge Time Calculator</title>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="../tools.css" />
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            max-width: 900px;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        button {
+            padding: 8px 15px;
+            border-radius: 4px;
+        }
+
+        input,
+        select {
+            background-color: #2d2d2d;
+            color: #e0e0e0;
+            border: 1px solid #3d3d3d;
+            border-radius: 4px;
+            padding: 6px 8px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 14px;
+        }
+
+        input:focus,
+        select:focus {
+            outline: 2px solid #4cafac;
+        }
+
+        input[type="color"] {
+            height: 34px;
+            padding: 3px;
+            cursor: pointer;
+        }
+
+        .fields {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+            gap: 12px;
+            margin: 15px 0;
+        }
+
+        .fields>label,
+        .color-field {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            font-size: 13px;
+            color: #b0b0b0;
+        }
+
+        .fields input {
+            width: 100%;
+        }
+
+        .color-row {
+            display: flex;
+            gap: 6px;
+        }
+
+        .color-row input {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .error-message {
+            color: #ff6b6b;
+            font-size: 14px;
+            min-height: 24px;
+            margin: 6px 0;
+        }
+
+        .toolbar {
+            justify-content: space-between;
+            border-top: 1px solid #3d3d3d;
+            padding-top: 15px;
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+            gap: 15px;
+        }
+
+        .card {
+            background-color: #1e1e1e;
+            border: 1px solid #3d3d3d;
+            border-left: 5px solid var(--color);
+            border-radius: 4px;
+            padding: 15px;
+            min-width: 0;
+        }
+
+        .card h2 {
+            margin: 0;
+            font-size: 16px;
+            overflow-wrap: anywhere;
+        }
+
+        .rate {
+            color: #999;
+            font-size: 12px;
+        }
+
+        .amount {
+            font-size: 24px;
+            overflow-wrap: anywhere;
+        }
+
+        .bar {
+            height: 8px;
+            margin: 6px 0 12px;
+            background-color: #2d2d2d;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .fill {
+            height: 100%;
+            background-color: var(--color);
+        }
+
+        .card dl {
+            display: grid;
+            grid-template-columns: auto 1fr;
+            gap: 2px 12px;
+            margin: 0 0 12px;
+            font-size: 13px;
+        }
+
+        .card dt {
+            color: #999;
+        }
+
+        .card dd {
+            margin: 0;
+            text-align: right;
+        }
+
+        .card .row {
+            gap: 6px;
+        }
+
+        .card .row+.row {
+            margin-top: 6px;
+        }
+
+        .card button {
+            padding: 6px 10px;
+            font-size: 12px;
+        }
+
+        .card .delta {
+            width: 80px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="header-top">
+        <h1 style="margin: 0;">Recharge Time Calculator</h1>
+        <a href="https://localhost.beer" class="home-link">
+            ← home
+        </a>
+    </div>
+    <p style="margin: 0;">Track a resource that refills predictably over time.</p>
+
+    <form id="timerForm" novalidate>
+        <div class="fields">
+            <label>Label
+                <input id="label" maxlength="60" placeholder="Energy" />
+            </label>
+            <label>Current amount
+                <input id="current" type="number" min="0" step="any" value="0" />
+            </label>
+            <label>Limit
+                <input id="limit" type="number" min="0" step="any" placeholder="100" />
+            </label>
+            <label>Units gained
+                <input id="gain" type="number" min="0" step="any" value="1" />
+            </label>
+            <label>Gained every
+                <input id="every" placeholder="8m, 1h 30m, 5:00" />
+            </label>
+            <label>Next gain in (optional)
+                <input id="next" placeholder="Full interval" />
+            </label>
+            <label>Target amount (optional)
+                <input id="target" type="number" min="0" step="any" placeholder="40" />
+            </label>
+            <div class="color-field">
+                <label for="color">Color</label>
+                <div class="color-row">
+                    <input id="color" type="color" />
+                    <button id="randomColor" type="button">Random</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <button id="submitTimer">Add</button>
+            <button id="cancelEdit" type="button" hidden>Cancel</button>
+        </div>
+        <div class="error-message" id="errorMessage" role="alert"></div>
+    </form>
+
+    <div class="row toolbar">
+        <span id="summary"></span>
+        <div class="row">
+            <label><input id="notify" type="checkbox" /> Notify when full</label>
+            <label>Sort
+                <select id="sort">
+                    <option value="added">Added</option>
+                    <option value="full">Soonest full</option>
+                    <option value="label">Label</option>
+                </select>
+            </label>
+        </div>
+    </div>
+
+    <div class="cards" id="cards"></div>
+
+    <div class="row" style="margin-top: 15px;">
+        <button id="exportTimers">Export JSON</button>
+        <button id="importTimers">Import JSON</button>
+        <input id="importFile" type="file" accept=".json,application/json" aria-label="Recharge file" hidden />
+    </div>
+
+    <p style="font-size: 13px;">
+        This is saved in the browser so time can keep counting while the page is closed, but if you want notifications,
+        the page needs to stay open.
+    </p>
+
+    <template id="cardTemplate">
+        <section class="card">
+            <h2 data-field="label"></h2>
+            <div class="rate" data-field="rate"></div>
+            <div class="amount" data-field="amount"></div>
+            <div class="bar">
+                <div class="fill"></div>
+            </div>
+            <dl>
+                <dt>Next gain</dt>
+                <dd data-field="next"></dd>
+                <dt data-field="fullLabel"></dt>
+                <dd data-field="fullIn"></dd>
+                <dt>Full at</dt>
+                <dd data-field="fullAt"></dd>
+                <dt data-field="targetLabel"></dt>
+                <dd data-field="target"></dd>
+            </dl>
+            <div class="row">
+                <input class="delta" type="number" min="0" step="any" value="1" aria-label="Amount to spend or add" />
+                <button data-action="spend">Spend</button>
+                <button data-action="add">Add</button>
+            </div>
+            <div class="row">
+                <button data-action="edit">Edit</button>
+                <button data-action="delete">Delete</button>
+            </div>
+        </section>
+    </template>
+
+    <script>
+        const SECOND = 1000;
+        const MINUTE = 60 * SECOND;
+        const HOUR = 60 * MINUTE;
+        const DAY = 24 * HOUR;
+        const UNIT_MS = { d: DAY, h: HOUR, m: MINUTE, s: SECOND };
+
+        const REFRESH_MS = 250;
+        const MAX_DATE_MS = 8.64e15; // Largest timestamp Date accepts
+        const DECIMALS = 6;
+        const EPSILON = 1e-9;
+        const EMPTY = '—';
+        const PAGE_TITLE = document.title;
+        const EXPORT_NAME = 'recharges.json';
+        const HUES = 360;
+        const COLOR_SATURATION = 0.55;
+        const COLOR_LIGHTNESS = 0.65;
+        const COLORS = ['#4cafac', '#e0a458', '#c96b8a', '#7d9be0', '#8fbf6a', '#b084d6'];
+
+        // ---------- Storage ----------
+
+        const TIMERS_KEY = 'recharge.timers';
+        const PREFS_KEY = 'recharge.prefs';
+
+        function load(key, fallback) {
+            try {
+                return JSON.parse(localStorage.getItem(key)) ?? fallback;
+            } catch {
+                return fallback;
+            }
+        }
+
+        function save(key, data) {
+            try {
+                localStorage.setItem(key, JSON.stringify(data));
+            } catch {
+                showError('Could not save. Browser storage is full or blocked.');
+            }
+        }
+
+        function download(name, data) {
+            const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = name;
+            link.click();
+
+            setTimeout(() => URL.revokeObjectURL(url), SECOND);
+        }
+
+        // ---------- Recharge math ----------
+        // A timer holds `start` units at time `base` and gains `gain` units every `every` ms.
+
+        // Trims float noise such as 0.1 + 0.2
+        function round(value) {
+            return Number(value.toFixed(DECIMALS));
+        }
+
+        // Gains needed to reach an amount
+        function gainsTo(timer, amount) {
+            return Math.max(0, Math.ceil((amount - timer.start) / timer.gain - EPSILON));
+        }
+
+        function timeAt(timer, amount) {
+            return timer.base + gainsTo(timer, amount) * timer.every;
+        }
+
+        function fullTime(timer) {
+            return timeAt(timer, timer.limit);
+        }
+
+        function gainsBy(timer, now) {
+            return Math.max(0, Math.floor((now - timer.base) / timer.every));
+        }
+
+        // Amounts above the limit are kept but do not recharge
+        function amountAt(timer, now) {
+            if (timer.start >= timer.limit) return timer.start;
+
+            return Math.min(timer.limit, round(timer.start + gainsBy(timer, now) * timer.gain));
+        }
+
+        function isFull(timer, now) {
+            return amountAt(timer, now) >= timer.limit;
+        }
+
+        // Changes the amount without losing progress toward the next gain
+        function setAmount(timer, amount, now) {
+            const wasFull = isFull(timer, now);
+            const staysFull = wasFull && amount >= timer.limit;
+
+            if (staysFull) {
+                timer.base = fullTime(timer);
+            } else if (wasFull || amount >= timer.limit) {
+                timer.base = now;
+            } else {
+                timer.base += gainsBy(timer, now) * timer.every;
+            }
+
+            timer.start = amount;
+        }
+
+        function isTimer(item) {
+            return typeof item?.id === 'string'
+                && typeof item.label === 'string'
+                && /^#[0-9a-f]{6}$/i.test(item.color)
+                && [item.start, item.base, item.limit, item.gain, item.every].every(Number.isFinite)
+                && item.start >= 0 && item.limit > 0 && item.gain > 0 && item.every >= SECOND
+                && (item.target === null || (item.target > 0 && item.target <= item.limit))
+                && Math.abs(item.base) <= MAX_DATE_MS && fullTime(item) <= MAX_DATE_MS;
+        }
+
+        // Matching ids are replaced so importing twice makes no duplicates
+        function mergeTimers(current, incoming) {
+            const merged = new Map([...current, ...incoming].map(timer => [timer.id, timer]));
+            return [...merged.values()];
+        }
+
+        // ---------- Color ----------
+
+        // Random hue at a fixed lightness stays readable on the dark page
+        function randomColor() {
+            const hue = Math.floor(Math.random() * HUES);
+            const spread = COLOR_SATURATION * Math.min(COLOR_LIGHTNESS, 1 - COLOR_LIGHTNESS);
+
+            // Standard HSL to RGB conversion
+            const channel = offset => {
+                const k = (offset + hue / 30) % 12;
+                const value = COLOR_LIGHTNESS - spread * Math.max(-1, Math.min(k - 3, 9 - k, 1));
+                return Math.round(value * 255).toString(16).padStart(2, '0');
+            };
+
+            return `#${channel(0)}${channel(8)}${channel(4)}`;
+        }
+
+        // ---------- Text ----------
+
+        // Reads "1h 30m", "90s", "5:00" or "1:30:00". Returns NaN when invalid.
+        function parseDuration(text) {
+            const clean = text.trim().toLowerCase();
+
+            const clock = clean.match(/^(?:(\d+):)?(\d+):([0-5]?\d)$/);
+            if (clock) {
+                const [, hours = 0, minutes, seconds] = clock;
+                return hours * HOUR + minutes * MINUTE + seconds * SECOND;
+            }
+
+            if (!/^(\d*\.?\d+\s*[dhms]\s*)+$/.test(clean)) return NaN;
+
+            const parts = clean.matchAll(/(\d*\.?\d+)\s*([dhms])/g);
+            return Math.round([...parts].reduce((sum, [, count, unit]) => sum + count * UNIT_MS[unit], 0));
+        }
+
+        // Example 5400000 becomes "1h 30m"
+        function formatDuration(ms) {
+            let rest = Math.ceil(ms / SECOND) * SECOND;
+            const parts = [];
+
+            for (const [unit, size] of Object.entries(UNIT_MS)) {
+                const count = Math.floor(rest / size);
+                rest -= count * size;
+                if (count) parts.push(count + unit);
+            }
+
+            return parts.join(' ') || '0s';
+        }
+
+        function formatAmount(value) {
+            return value.toLocaleString(undefined, { maximumFractionDigits: DECIMALS });
+        }
+
+        function formatTime(ms, now) {
+            const date = new Date(ms);
+            const time = date.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+            if (date.toDateString() === new Date(now).toDateString()) return `Today ${time}`;
+
+            const tomorrow = new Date(now);
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            if (date.toDateString() === tomorrow.toDateString()) return `Tomorrow ${time}`;
+
+            const day = { weekday: 'short', month: 'short', day: 'numeric' };
+            if (date.getFullYear() !== new Date(now).getFullYear()) day.year = 'numeric';
+            return `${date.toLocaleDateString([], day)} ${time}`;
+        }
+
+        // ---------- UI ----------
+
+        const byId = id => document.getElementById(id);
+        const form = byId('timerForm');
+        const cardList = byId('cards');
+        const notifyBox = byId('notify');
+        const sortSelect = byId('sort');
+        const RULE_FIELDS = ['current', 'limit', 'gain', 'every', 'next'];
+
+        let timers = load(TIMERS_KEY, []);
+        const prefs = load(PREFS_KEY, { sort: 'added', notify: false });
+        const cards = new Map();
+        let editingId = null;
+        let initialRules = {};
+        let lastRefresh = Date.now();
+
+        function showError(message) {
+            byId('errorMessage').textContent = message;
+        }
+
+        function isEdited(field) {
+            return byId(field).value !== initialRules[field];
+        }
+
+        function readForm() {
+            const number = id => byId(id).value.trim() === '' ? NaN : Number(byId(id).value);
+            const optional = (id, parse) => byId(id).value.trim() === '' ? null : parse(byId(id).value);
+
+            // An untouched next gain is stale and may not fit a new interval
+            const staleNext = editingId && !isEdited('next');
+
+            return {
+                label: byId('label').value.trim() || 'Untitled',
+                color: byId('color').value,
+                current: number('current'),
+                limit: number('limit'),
+                gain: number('gain'),
+                every: parseDuration(byId('every').value),
+                next: staleNext ? null : optional('next', parseDuration),
+                target: optional('target', Number),
+            };
+        }
+
+        // Returns an error message or an empty string
+        function validate(input) {
+            if (!(input.current >= 0)) return 'Current amount must be 0 or more.';
+            if (!(input.limit > 0)) return 'Limit must be above 0.';
+            if (!(input.gain > 0)) return 'Units gained must be above 0.';
+            if (!(input.every >= SECOND)) return 'Gained every needs a time of at least 1s, such as 8m or 1h 30m.';
+
+            const badNext = input.next !== null && !(input.next > 0 && input.next <= input.every);
+            if (badNext) return 'Next gain must be a time above 0 and no longer than the interval.';
+
+            const badTarget = input.target !== null && !(input.target > 0 && input.target <= input.limit);
+            if (badTarget) return 'Target must be above 0 and within the limit.';
+
+            const emptyToFull = input.limit / input.gain * input.every;
+            if (Date.now() + emptyToFull > MAX_DATE_MS) return 'That takes too long to calculate.';
+
+            return '';
+        }
+
+        // Rules left alone in an edit keep following the live timer, not the stale form
+        function applyRules(timer, input, now) {
+            if (editingId && !RULE_FIELDS.some(isEdited)) return;
+
+            const keepsPhase = editingId && !isEdited('every') && !isEdited('next');
+            const amount = editingId && !isEdited('current') ? amountAt(timer, now) : input.current;
+            if (keepsPhase) setAmount(timer, amount, now);
+
+            Object.assign(timer, { start: amount, limit: input.limit, gain: input.gain, every: input.every });
+            if (keepsPhase) return;
+
+            const hasNext = input.next !== null && amount < input.limit;
+            timer.base = hasNext ? now - (input.every - input.next) : now;
+        }
+
+        function submitForm(event) {
+            event.preventDefault();
+
+            const input = readForm();
+            const error = validate(input);
+            showError(error);
+            if (error) return;
+
+            let timer = timers.find(item => item.id === editingId);
+            if (!timer) {
+                editingId = null;
+                timer = { id: Date.now().toString(36) + Math.random().toString(36).slice(2) };
+                timers.push(timer);
+            }
+
+            applyRules(timer, input, Date.now());
+            Object.assign(timer, { label: input.label, color: input.color, target: input.target });
+
+            commit();
+            resetForm();
+        }
+
+        function resetForm() {
+            editingId = null;
+            form.reset();
+            byId('color').value = COLORS[timers.length % COLORS.length];
+            byId('submitTimer').textContent = 'Add';
+            byId('cancelEdit').hidden = true;
+            showError('');
+        }
+
+        function startEdit(timer) {
+            const now = Date.now();
+            const nextIn = timer.every - (now - timer.base) % timer.every;
+            const values = {
+                label: timer.label,
+                color: timer.color,
+                current: amountAt(timer, now),
+                limit: timer.limit,
+                gain: timer.gain,
+                every: formatDuration(timer.every),
+                next: isFull(timer, now) ? '' : formatDuration(nextIn),
+                target: timer.target ?? '',
+            };
+
+            for (const [id, value] of Object.entries(values)) byId(id).value = value;
+            initialRules = Object.fromEntries(RULE_FIELDS.map(id => [id, byId(id).value]));
+
+            editingId = timer.id;
+            byId('submitTimer').textContent = 'Save';
+            byId('cancelEdit').hidden = false;
+            showError('');
+            byId('label').focus();
+        }
+
+        function changeAmount(timer, delta) {
+            const now = Date.now();
+            setAmount(timer, Math.max(0, round(amountAt(timer, now) + delta)), now);
+            commit();
+        }
+
+        function removeTimer(timer) {
+            if (!confirm(`Delete "${timer.label}"?`)) return;
+
+            timers = timers.filter(item => item.id !== timer.id);
+            if (editingId === timer.id) resetForm();
+            commit();
+        }
+
+        function handleAction(id, action, card) {
+            const timer = timers.find(item => item.id === id);
+            if (!timer) return;
+
+            if (action === 'edit') return startEdit(timer);
+            if (action === 'delete') return removeTimer(timer);
+
+            const delta = Number(card.querySelector('.delta').value);
+            if (!(delta > 0)) return;
+
+            changeAmount(timer, action === 'spend' ? -delta : delta);
+        }
+
+        function createCard(id) {
+            const card = byId('cardTemplate').content.firstElementChild.cloneNode(true);
+
+            card.addEventListener('click', event => {
+                const action = event.target.dataset.action;
+                if (action) handleAction(id, action, card);
+            });
+
+            return card;
+        }
+
+        function updateCard(card, timer, now) {
+            const amount = amountAt(timer, now);
+            const full = isFull(timer, now);
+            const fullAt = fullTime(timer);
+            const hasTarget = timer.target !== null;
+            const targetAt = hasTarget ? timeAt(timer, timer.target) : 0;
+            const nextIn = timer.every - (now - timer.base) % timer.every;
+            const gained = Math.min(timer.gain, round(timer.limit - amount));
+
+            let target = '';
+            if (hasTarget) {
+                target = amount >= timer.target
+                    ? 'Reached'
+                    : `${formatDuration(targetAt - now)} (${formatTime(targetAt, now)})`;
+            }
+
+            const fields = {
+                label: timer.label,
+                rate: `+${formatAmount(timer.gain)} every ${formatDuration(timer.every)}`,
+                amount: `${formatAmount(amount)} / ${formatAmount(timer.limit)}`,
+                next: full ? EMPTY : `+${formatAmount(gained)} in ${formatDuration(nextIn)}`,
+                fullLabel: full ? 'Full for' : 'Full in',
+                fullIn: formatDuration(Math.abs(fullAt - now)),
+                fullAt: formatTime(fullAt, now),
+                targetLabel: hasTarget ? `Target ${formatAmount(timer.target)}` : '',
+                target,
+            };
+
+            for (const [name, text] of Object.entries(fields)) {
+                const element = card.querySelector(`[data-field="${name}"]`);
+                if (element.textContent !== text) element.textContent = text;
+            }
+
+            card.style.setProperty('--color', timer.color);
+            card.querySelector('.fill').style.width = `${Math.min(100, amount / timer.limit * 100)}%`;
+        }
+
+        function updateSummary(now) {
+            const pending = timers.filter(timer => !isFull(timer, now))
+                .sort((a, b) => fullTime(a) - fullTime(b));
+
+            document.title = PAGE_TITLE;
+            byId('summary').textContent = timers.length ? 'All full' : 'No timers yet';
+            if (!pending.length) return;
+
+            const first = pending[0];
+            const lastAt = fullTime(pending.at(-1));
+            const countdown = formatDuration(fullTime(first) - now);
+
+            document.title = `${countdown} ${first.label}`;
+            byId('summary').textContent =
+                `${timers.length - pending.length} of ${timers.length} full. All full in ` +
+                `${formatDuration(lastAt - now)} (${formatTime(lastAt, now)})`;
+        }
+
+        function sortedTimers() {
+            if (prefs.sort === 'full') return [...timers].sort((a, b) => fullTime(a) - fullTime(b));
+            if (prefs.sort === 'label') return [...timers].sort((a, b) => a.label.localeCompare(b.label));
+            return timers;
+        }
+
+        // Reuses cards so typed values survive
+        function render() {
+            const ids = sortedTimers().map(timer => timer.id);
+
+            for (const [id, card] of cards) {
+                if (ids.includes(id)) continue;
+                card.remove();
+                cards.delete(id);
+            }
+
+            for (const id of ids) {
+                if (!cards.has(id)) cards.set(id, createCard(id));
+            }
+
+            // Moving a card drops focus, so only reorder when needed
+            const ordered = ids.map(id => cards.get(id));
+            if (ordered.some((card, index) => cardList.children[index] !== card)) {
+                const focused = document.activeElement;
+                cardList.append(...ordered);
+                focused?.focus({ preventScroll: true });
+            }
+
+            refresh();
+        }
+
+        function commit() {
+            save(TIMERS_KEY, timers);
+            render();
+        }
+
+        // Alerts timers that filled up since the last refresh
+        function notifyFull(now) {
+            if (!prefs.notify) return;
+
+            for (const timer of timers) {
+                const fullAt = fullTime(timer);
+                const justFilled = timer.start < timer.limit && fullAt > lastRefresh && fullAt <= now;
+                if (!justFilled) continue;
+
+                try {
+                    new Notification(`${timer.label} is full`, { body: `${formatAmount(timer.limit)} reached` });
+                } catch {
+                    // Mobile browsers block page notifications
+                }
+            }
+        }
+
+        function refresh() {
+            const now = Date.now();
+
+            for (const timer of timers) updateCard(cards.get(timer.id), timer, now);
+            updateSummary(now);
+            notifyFull(now);
+
+            lastRefresh = now;
+        }
+
+        function exportTimers() {
+            if (!timers.length) return showError('Nothing to export.');
+
+            showError('');
+            download(EXPORT_NAME, timers);
+        }
+
+        async function importTimers() {
+            const [file] = byId('importFile').files;
+            if (!file) return;
+
+            let incoming = null;
+            try {
+                incoming = JSON.parse(await file.text());
+            } catch {
+                // Reported below as an invalid file
+            }
+
+            // Cleared so the same file can be picked again
+            byId('importFile').value = '';
+
+            if (!Array.isArray(incoming) || !incoming.every(isTimer)) {
+                return showError('Import failed. Not a valid recharge file.');
+            }
+
+            timers = mergeTimers(timers, incoming);
+            resetForm();
+            commit();
+        }
+
+        async function toggleNotify() {
+            const wanted = notifyBox.checked;
+            const supported = 'Notification' in window;
+            const allowed = wanted && supported && await Notification.requestPermission() === 'granted';
+
+            showError(wanted && !allowed ? 'Notifications are blocked or unsupported in this browser.' : '');
+            notifyBox.checked = prefs.notify = allowed;
+            save(PREFS_KEY, prefs);
+        }
+
+        form.addEventListener('submit', submitForm);
+        byId('cancelEdit').addEventListener('click', resetForm);
+        notifyBox.addEventListener('change', toggleNotify);
+        byId('randomColor').addEventListener('click', () => byId('color').value = randomColor());
+        byId('exportTimers').addEventListener('click', exportTimers);
+        byId('importTimers').addEventListener('click', () => byId('importFile').click());
+        byId('importFile').addEventListener('change', importTimers);
+
+        sortSelect.addEventListener('change', () => {
+            prefs.sort = sortSelect.value;
+            save(PREFS_KEY, prefs);
+            render();
+        });
+
+        // Keeps other open tabs in sync
+        window.addEventListener('storage', event => {
+            if (event.key !== TIMERS_KEY) return;
+            timers = load(TIMERS_KEY, []);
+            render();
+        });
+
+        prefs.notify = prefs.notify && 'Notification' in window && Notification.permission === 'granted';
+        notifyBox.checked = prefs.notify;
+        sortSelect.value = prefs.sort;
+
+        resetForm();
+        render();
+        setInterval(refresh, REFRESH_MS);
+    </script>
+</body>
+
+</html>
