@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <link rel="icon" href="../images/romero.ico" type="image/x-icon" />
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Color Dump</title>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="../tools.css" />
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            max-width: 1400px;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        button {
+            padding: 8px 15px;
+            border-radius: 4px;
+        }
+
+        input,
+        select {
+            background-color: #2d2d2d;
+            color: #e0e0e0;
+            border: 1px solid #3d3d3d;
+            border-radius: 4px;
+            padding: 6px 8px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 14px;
+        }
+
+        input:focus-visible,
+        select:focus-visible {
+            outline: 2px solid #4cafac;
+        }
+
+        input[type="range"] {
+            padding: 0;
+            width: 130px;
+            accent-color: #4cafac;
+        }
+
+        input[type="number"] {
+            width: 75px;
+        }
+
+        .drop {
+            position: relative;
+            display: block;
+            margin: 15px 0;
+            padding: 20px;
+            border: 2px dashed #3d3d3d;
+            border-radius: 4px;
+            text-align: center;
+            color: #b0b0b0;
+            cursor: pointer;
+        }
+
+        .drop:hover,
+        .drop:focus-within,
+        .drop.over {
+            border-color: #4cafac;
+        }
+
+        .drop input {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px 18px;
+            align-items: center;
+            font-size: 14px;
+        }
+
+        .row label {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .message {
+            min-height: 24px;
+            margin: 8px 0;
+            font-size: 14px;
+            color: #60c8c5;
+        }
+
+        .message.error {
+            color: #ff6b6b;
+        }
+
+        .workspace {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 320px;
+            gap: 15px;
+            align-items: start;
+        }
+
+        .stage {
+            max-height: 75vh;
+            overflow: auto;
+            border: 1px solid #3d3d3d;
+            background-color: #1e1e1e;
+        }
+
+        /* Clip keeps the sticky canvas from adding its own scroll area */
+        .spacer {
+            min-width: 100%;
+            min-height: 100%;
+            overflow: clip;
+        }
+
+        #grid {
+            position: sticky;
+            top: 0;
+            left: 0;
+            display: block;
+            cursor: pointer;
+        }
+
+        #readout {
+            min-height: 22px;
+            margin-top: 6px;
+            font-size: 13px;
+            color: #b0b0b0;
+        }
+
+        .panel {
+            padding: 12px;
+            margin-bottom: 12px;
+            background-color: #1e1e1e;
+            border: 1px solid #3d3d3d;
+            border-radius: 4px;
+        }
+
+        .panel .row {
+            gap: 8px;
+        }
+
+        .panel button {
+            padding: 6px 10px;
+            font-size: 12px;
+        }
+
+        .selected {
+            margin-bottom: 10px;
+            min-height: 36px;
+        }
+
+        .swatch {
+            flex: none;
+            width: 24px;
+            height: 24px;
+            border: 1px solid #666;
+            border-radius: 3px;
+        }
+
+        .palette {
+            max-height: 55vh;
+            overflow: auto;
+            border: 1px solid #3d3d3d;
+            border-radius: 4px;
+        }
+
+        .color {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 0 8px;
+            border-left: 3px solid transparent;
+            font-size: 13px;
+        }
+
+        .color.active {
+            border-left-color: #4cafac;
+            background-color: #2d2d2d;
+        }
+
+        .color.done button {
+            opacity: 0.4;
+            text-decoration: line-through;
+        }
+
+        .color .number {
+            min-width: 32px;
+            color: #999;
+            text-align: right;
+        }
+
+        .color button {
+            display: flex;
+            flex: 1;
+            align-items: center;
+            gap: 8px;
+            padding: 5px;
+            background: none;
+            font-size: 13px;
+            text-align: left;
+        }
+
+        .color button:hover {
+            background-color: #255555;
+        }
+
+        .color .count {
+            margin-left: auto;
+            color: #999;
+        }
+
+        @media (max-width: 850px) {
+            .workspace {
+                grid-template-columns: minmax(0, 1fr);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="header-top">
+        <h1 style="margin: 0;">Color Dump</h1>
+        <a href="https://localhost.beer" class="home-link">
+            ← home
+        </a>
+    </div>
+    <p style="margin: 0;">Copy an image into a pixel art editor by hand, one color at a time.</p>
+
+    <label class="drop" id="drop">
+        Choose, drop, or paste an image
+        <input id="file" type="file" accept="image/*" />
+    </label>
+
+    <div id="settings" class="row" hidden>
+        <label>Width <input id="width" type="number" min="1" max="128" /></label>
+        <label>Height <input id="height" type="number" min="1" max="128" /></label>
+        <label><input id="link" type="checkbox" checked /> Link sizes</label>
+        <label>Resize
+            <select id="resize">
+                <option value="smooth">Smooth (photos)</option>
+                <option value="sharp">Sharp (pixel art)</option>
+            </select>
+        </label>
+        <label>Merge similar <input id="merge" type="range" min="0" max="100" value="0" />
+            <output id="mergeValue">0</output></label>
+        <label>Format
+            <select id="format">
+                <option value="hex">HEX</option>
+                <option value="bare">HEX without #</option>
+                <option value="rgb">RGB</option>
+                <option value="hsl">HSL</option>
+            </select>
+        </label>
+        <label>Cell text
+            <select id="cellText">
+                <option value="value">Color value</option>
+                <option value="number">Color number</option>
+                <option value="none">None</option>
+            </select>
+        </label>
+        <label>Zoom <input id="zoom" type="range" min="6" max="80" value="48" /></label>
+    </div>
+
+    <div class="message" id="message" role="status"></div>
+
+    <div class="workspace" id="workspace" hidden>
+        <div>
+            <div class="stage" id="stage">
+                <div class="spacer" id="spacer"><canvas id="grid"></canvas></div>
+            </div>
+            <div id="readout"></div>
+        </div>
+
+        <div>
+            <div class="panel">
+                <div class="row selected" id="selected"></div>
+                <div class="row">
+                    <button id="next">Done, copy next</button>
+                    <button id="showAll">Show all</button>
+                </div>
+            </div>
+            <div class="message" id="progress"></div>
+            <div class="palette" id="palette"></div>
+        </div>
+    </div>
+
+    <p style="font-size: 13px;">
+        Click a pixel or color to copy it and highlight every matching pixel, then check off colors when drawn.
+    </p>
+
+    <script>
+        const MAX_SIZE = 128;
+        const DEFAULT_SIZE = 32;
+        const MAX_ROWS = 1000;
+        const CHANNEL_MAX = 255;
+        const OPAQUE_ALPHA = 128; // Fainter pixels count as transparent
+        const TRANSPARENT = -1;
+
+        const RULER = 30;
+        const RULER_STEP = 5;
+        const RULER_MIN_CELL = 22;
+        const FONT_SIZE = 10;
+        const LINE_HEIGHT = 12;
+        const CELL_PADDING = 4;
+        const SCROLLBAR = 14;
+        const DIM_ALPHA = 0.18;
+        const DONE_MARK = '✓';
+        const STAGE_COLOR = '#1e1e1e';
+        const RULER_COLOR = '#999';
+
+        // ---------- Image ----------
+
+        // Scales to cover the target size and crops the overflow evenly
+        function samplePixels(bitmap, width, height, smooth) {
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+
+            const scale = Math.max(width / bitmap.width, height / bitmap.height);
+            const cropWidth = width / scale;
+            const cropHeight = height / scale;
+            const left = (bitmap.width - cropWidth) / 2;
+            const top = (bitmap.height - cropHeight) / 2;
+
+            const ctx = canvas.getContext('2d', { willReadFrequently: true });
+            ctx.imageSmoothingEnabled = smooth;
+            ctx.imageSmoothingQuality = 'high';
+            ctx.drawImage(bitmap, left, top, cropWidth, cropHeight, 0, 0, width, height);
+
+            return ctx.getImageData(0, 0, width, height).data;
+        }
+
+        // Small images stay 1:1 and large ones shrink to the default
+        function defaultSize(bitmap) {
+            const longest = Math.max(bitmap.width, bitmap.height);
+            const scale = longest <= MAX_SIZE ? 1 : DEFAULT_SIZE / longest;
+
+            return { width: clampSize(bitmap.width * scale), height: clampSize(bitmap.height * scale) };
+        }
+
+        function clampSize(value) {
+            return Math.min(MAX_SIZE, Math.max(1, Math.round(value) || 1));
+        }
+
+        // ---------- Colors ----------
+
+        function toHex({ r, g, b }) {
+            return [r, g, b].map(channel => channel.toString(16).padStart(2, '0')).join('').toUpperCase();
+        }
+
+        function toHsl({ r, g, b }) {
+            const [red, green, blue] = [r, g, b].map(channel => channel / CHANNEL_MAX);
+            const max = Math.max(red, green, blue);
+            const range = max - Math.min(red, green, blue);
+            const light = max - range / 2;
+            if (!range) return [0, 0, Math.round(light * 100)];
+
+            let sector = (red - green) / range + 4;
+            if (max === red) sector = ((green - blue) / range + 6) % 6;
+            else if (max === green) sector = (blue - red) / range + 2;
+
+            const saturation = range / (1 - Math.abs(2 * light - 1));
+            return [Math.round(sector * 60) % 360, Math.round(saturation * 100), Math.round(light * 100)];
+        }
+
+        function formatColor(color, format) {
+            if (format === 'hex') return `#${color.hex}`;
+            if (format === 'bare') return color.hex;
+            if (format === 'rgb') return `rgb(${color.r}, ${color.g}, ${color.b})`;
+
+            const [h, s, l] = toHsl(color);
+            return `hsl(${h}, ${s}%, ${l}%)`;
+        }
+
+        // Separate values for pickers with one box per channel
+        function channelsOf(color, format) {
+            if (format === 'rgb') return [['R', color.r], ['G', color.g], ['B', color.b]];
+            if (format !== 'hsl') return [];
+
+            const [h, s, l] = toHsl(color);
+            return [['H', h], ['S', s], ['L', l]];
+        }
+
+        // Black or white, whichever reads better on the color
+        function inkFor({ r, g, b }) {
+            return r * 0.299 + g * 0.587 + b * 0.114 > CHANNEL_MAX / 2 ? '#000' : '#fff';
+        }
+
+        function isNear(a, b, tolerance) {
+            return (a.r - b.r) ** 2 + (a.g - b.g) ** 2 + (a.b - b.b) ** 2 <= tolerance ** 2;
+        }
+
+        function countColors(data) {
+            const found = new Map();
+
+            for (let i = 0; i < data.length; i += 4) {
+                if (data[i + 3] < OPAQUE_ALPHA) continue;
+
+                const color = { r: data[i], g: data[i + 1], b: data[i + 2], count: 0 };
+                const hex = toHex(color);
+                if (!found.has(hex)) found.set(hex, { ...color, hex });
+                found.get(hex).count++;
+            }
+
+            return [...found.values()].sort((a, b) => b.count - a.count);
+        }
+
+        // Folds each color into the most common one within tolerance.
+        // Cells hold palette indexes, so duplicates share one entry.
+        function buildPalette(data, tolerance) {
+            const palette = [];
+            const owners = new Map();
+
+            for (const color of countColors(data)) {
+                let owner = tolerance ? palette.find(kept => isNear(kept, color, tolerance)) : null;
+
+                if (owner) {
+                    owner.count += color.count;
+                } else {
+                    owner = color;
+                    palette.push(owner);
+                }
+
+                owners.set(color.hex, owner);
+            }
+
+            palette.sort((a, b) => b.count - a.count);
+            const indexes = new Map(palette.map((color, index) => [color, index]));
+
+            const cells = [];
+            for (let i = 0; i < data.length; i += 4) {
+                const visible = data[i + 3] >= OPAQUE_ALPHA;
+                const hex = visible && toHex({ r: data[i], g: data[i + 1], b: data[i + 2] });
+                cells.push(visible ? indexes.get(owners.get(hex)) : TRANSPARENT);
+            }
+
+            return { palette, cells };
+        }
+
+        // ---------- State ----------
+
+        const byId = id => document.getElementById(id);
+        const stage = byId('stage');
+        const canvas = byId('grid');
+        const ctx = canvas.getContext('2d');
+
+        let bitmap = null;
+        let size = { width: 0, height: 0 };
+        let palette = [];
+        let cells = [];
+        let selected = null; // Palette index
+        const done = new Set(); // Hex values, which survive palette rebuilds
+
+        function showMessage(text, isError = false) {
+            byId('message').textContent = text;
+            byId('message').classList.toggle('error', isError);
+        }
+
+        async function loadImage(file) {
+            if (!file) return;
+
+            try {
+                bitmap = await createImageBitmap(file);
+            } catch {
+                return showMessage('Could not read that image.', true);
+            }
+
+            size = defaultSize(bitmap);
+            byId('width').value = size.width;
+            byId('height').value = size.height;
+            byId('settings').hidden = byId('workspace').hidden = false;
+            done.clear();
+            selected = null;
+
+            const resized = size.width !== bitmap.width || size.height !== bitmap.height;
+            showMessage(`Loaded ${bitmap.width} x ${bitmap.height}` +
+                (resized ? `, resized to ${size.width} x ${size.height}.` : ' at 1:1.'));
+            rebuild();
+        }
+
+        function rebuild() {
+            const selectedHex = palette[selected]?.hex;
+            const smooth = byId('resize').value === 'smooth';
+            const data = samplePixels(bitmap, size.width, size.height, smooth);
+            ({ palette, cells } = buildPalette(data, Number(byId('merge').value)));
+
+            const index = palette.findIndex(color => color.hex === selectedHex);
+            selected = index < 0 ? null : index;
+
+            renderPalette();
+            layoutStage();
+        }
+
+        function changeSize(edited, other) {
+            size[edited] = clampSize(Number(byId(edited).value));
+            if (byId('link').checked) size[other] = clampSize(size[edited] * bitmap[other] / bitmap[edited]);
+
+            byId(edited).value = size[edited];
+            byId(other).value = size[other];
+            rebuild();
+        }
+
+        async function copy(text) {
+            try {
+                await navigator.clipboard.writeText(text);
+                showMessage(`Copied ${text}`);
+            } catch {
+                showMessage('Failed to copy to clipboard.', true);
+            }
+        }
+
+        function selectColor(index) {
+            selected = index;
+            updatePalette();
+            drawGrid();
+            if (index !== null) copy(formatColor(palette[index], byId('format').value));
+        }
+
+        function setDone(index, isDone) {
+            const { hex } = palette[index];
+            if (isDone) done.add(hex);
+            else done.delete(hex);
+
+            updatePalette();
+            drawGrid();
+        }
+
+        // Finishes the current color and moves to the most common one left
+        function nextColor() {
+            if (selected !== null) done.add(palette[selected].hex);
+
+            const index = palette.findIndex(color => !done.has(color.hex));
+            selectColor(index < 0 ? null : index);
+            if (index < 0) showMessage('All colors done.');
+        }
+
+        // ---------- Palette ----------
+
+        function createElement(tag, className, text = '') {
+            const element = document.createElement(tag);
+            element.className = className;
+            element.textContent = text;
+            return element;
+        }
+
+        function createSwatch(color) {
+            const swatch = createElement('span', 'swatch');
+            swatch.style.backgroundColor = `#${color.hex}`;
+            return swatch;
+        }
+
+        function createRow(color, index) {
+            const value = formatColor(color, byId('format').value);
+            const row = createElement('div', 'color');
+
+            const check = createElement('input', '');
+            check.type = 'checkbox';
+            check.setAttribute('aria-label', `${value} done`);
+            check.addEventListener('change', () => setDone(index, check.checked));
+
+            const button = createElement('button', '');
+            button.append(createSwatch(color), value, createElement('span', 'count', `${color.count}px`));
+            button.addEventListener('click', () => selectColor(index));
+
+            row.append(check, createElement('span', 'number', index + 1), button);
+            return row;
+        }
+
+        function renderPalette() {
+            byId('palette').replaceChildren(...palette.slice(0, MAX_ROWS).map(createRow));
+            updatePalette();
+        }
+
+        function updatePalette() {
+            [...byId('palette').children].forEach((row, index) => {
+                const isDone = done.has(palette[index].hex);
+                row.classList.toggle('active', index === selected);
+                row.classList.toggle('done', isDone);
+                row.querySelector('input').checked = isDone;
+            });
+
+            scrollToSelected();
+            renderSelected();
+            renderProgress();
+        }
+
+        // Scrolls only the list since scrollIntoView would also move the page
+        function scrollToSelected() {
+            const list = byId('palette');
+            const row = list.children[selected];
+            if (!row) return;
+
+            const view = list.getBoundingClientRect();
+            const box = row.getBoundingClientRect();
+            if (box.top < view.top) list.scrollTop -= view.top - box.top;
+            if (box.bottom > view.bottom) list.scrollTop += box.bottom - view.bottom;
+        }
+
+        function renderSelected() {
+            const panel = byId('selected');
+            const color = palette[selected];
+            if (!color) return panel.replaceChildren('No color selected');
+
+            const format = byId('format').value;
+            const channels = channelsOf(color, format).map(([name, value]) => {
+                const button = createElement('button', '', `${name} ${value}`);
+                button.title = `Copy ${value}`;
+                button.addEventListener('click', () => copy(String(value)));
+                return button;
+            });
+
+            panel.replaceChildren(createSwatch(color), formatColor(color, format), ...channels);
+        }
+
+        function renderProgress() {
+            const finished = palette.filter(color => done.has(color.hex));
+            const sum = colors => colors.reduce((total, color) => total + color.count, 0);
+            const hidden = palette.length > MAX_ROWS ? ` Listing the top ${MAX_ROWS}.` : '';
+
+            byId('progress').textContent = `${finished.length} of ${palette.length} colors, ` +
+                `${sum(finished)} of ${sum(palette)} pixels done.${hidden}`;
+        }
+
+        // ---------- Grid ----------
+        // The canvas stays the size of the viewport and draws only visible cells.
+
+        const cellSize = () => Number(byId('zoom').value);
+
+        function layoutStage() {
+            const cell = cellSize();
+            const height = RULER + size.height * cell;
+
+            byId('spacer').style.width = `${RULER + size.width * cell}px`;
+            byId('spacer').style.height = `${height}px`;
+            stage.style.height = `${height + SCROLLBAR}px`;
+            drawGrid();
+        }
+
+        function cellLines(index) {
+            const color = palette[index];
+            const mode = byId('cellText').value;
+            const format = byId('format').value;
+
+            if (mode === 'none') return [];
+            if (done.has(color.hex)) return [DONE_MARK];
+            if (mode === 'number') return [String(index + 1)];
+
+            const channels = channelsOf(color, format);
+            return channels.length ? channels.map(([, value]) => String(value)) : [formatColor(color, format)];
+        }
+
+        function drawText(lines, x, y, cell) {
+            const widest = Math.max(...lines.map(line => ctx.measureText(line).width));
+            if (widest + CELL_PADDING > cell || lines.length * LINE_HEIGHT > cell) return;
+
+            const firstLine = y + cell / 2 - (lines.length - 1) * LINE_HEIGHT / 2;
+            lines.forEach((line, i) => ctx.fillText(line, x + cell / 2, firstLine + i * LINE_HEIGHT));
+        }
+
+        function drawCell(index, x, y, cell) {
+            const color = palette[index];
+            const isSelected = index === selected;
+            const isDim = selected === null ? done.has(color.hex) : !isSelected;
+
+            ctx.globalAlpha = isDim ? DIM_ALPHA : 1;
+            ctx.fillStyle = `#${color.hex}`;
+            ctx.fillRect(x, y, cell - 1, cell - 1);
+            ctx.globalAlpha = 1;
+
+            if (isSelected) {
+                ctx.strokeStyle = inkFor(color);
+                ctx.strokeRect(x + 1.5, y + 1.5, cell - 4, cell - 4);
+            }
+
+            ctx.fillStyle = isDim ? RULER_COLOR : inkFor(color);
+            const lines = cellLines(index);
+            if (lines.length) drawText(lines, x, y, cell);
+        }
+
+        // Numbers columns and rows from 1
+        function drawRulers(view, cell, width, height) {
+            const showsLabel = i => cell >= RULER_MIN_CELL || (i + 1) % RULER_STEP === 0;
+
+            ctx.fillStyle = STAGE_COLOR;
+            ctx.fillRect(0, 0, width, RULER);
+            ctx.fillRect(0, 0, RULER, height);
+            ctx.fillStyle = RULER_COLOR;
+
+            for (let x = view.left; x < view.right; x++) {
+                const center = RULER + (x + 0.5) * cell - stage.scrollLeft;
+                if (center > RULER && showsLabel(x)) ctx.fillText(x + 1, center, RULER / 2);
+            }
+
+            for (let y = view.top; y < view.bottom; y++) {
+                const center = RULER + (y + 0.5) * cell - stage.scrollTop;
+                if (center > RULER && showsLabel(y)) ctx.fillText(y + 1, RULER / 2, center);
+            }
+        }
+
+        function resizeCanvas(width, height) {
+            const ratio = window.devicePixelRatio;
+            const pixelWidth = Math.round(width * ratio);
+            const pixelHeight = Math.round(height * ratio);
+
+            // Assigning a size clears the canvas, so skip it when unchanged
+            if (canvas.width !== pixelWidth || canvas.height !== pixelHeight) {
+                canvas.width = pixelWidth;
+                canvas.height = pixelHeight;
+                canvas.style.width = `${width}px`;
+                canvas.style.height = `${height}px`;
+            }
+
+            ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+        }
+
+        function drawGrid() {
+            if (!bitmap) return;
+
+            const cell = cellSize();
+            const { clientWidth: width, clientHeight: height, scrollLeft, scrollTop } = stage;
+            resizeCanvas(width, height);
+
+            ctx.clearRect(0, 0, width, height);
+            ctx.font = `${FONT_SIZE}px "JetBrains Mono", monospace`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+
+            const view = {
+                left: Math.floor(scrollLeft / cell),
+                top: Math.floor(scrollTop / cell),
+                right: Math.min(size.width, Math.ceil((scrollLeft + width - RULER) / cell)),
+                bottom: Math.min(size.height, Math.ceil((scrollTop + height - RULER) / cell)),
+            };
+
+            for (let y = view.top; y < view.bottom; y++) {
+                for (let x = view.left; x < view.right; x++) {
+                    const index = cells[y * size.width + x];
+                    if (index === TRANSPARENT) continue;
+                    drawCell(index, RULER + x * cell - scrollLeft, RULER + y * cell - scrollTop, cell);
+                }
+            }
+
+            drawRulers(view, cell, width, height);
+        }
+
+        // Returns the pixel under the pointer or null
+        function pixelAt(event) {
+            if (event.offsetX < RULER || event.offsetY < RULER) return null;
+
+            const x = Math.floor((event.offsetX - RULER + stage.scrollLeft) / cellSize());
+            const y = Math.floor((event.offsetY - RULER + stage.scrollTop) / cellSize());
+            if (x >= size.width || y >= size.height) return null;
+
+            return { x, y, index: cells[y * size.width + x] };
+        }
+
+        function showReadout(event) {
+            const pixel = pixelAt(event);
+            if (!pixel) return byId('readout').textContent = '';
+
+            const color = palette[pixel.index];
+            const text = color
+                ? `${formatColor(color, byId('format').value)}, color ${pixel.index + 1}, ${color.count}px`
+                : 'Transparent';
+            byId('readout').textContent = `Column ${pixel.x + 1}, row ${pixel.y + 1}: ${text}`;
+        }
+
+        // ---------- Events ----------
+
+        byId('file').addEventListener('change', event => {
+            loadImage(event.target.files[0]);
+            event.target.value = ''; // Allows picking the same file again
+        });
+
+        document.addEventListener('paste', event => {
+            const image = [...event.clipboardData.files].find(file => file.type.startsWith('image/'));
+            loadImage(image);
+        });
+
+        document.addEventListener('dragover', event => {
+            event.preventDefault();
+            byId('drop').classList.add('over');
+        });
+
+        document.addEventListener('dragleave', () => byId('drop').classList.remove('over'));
+
+        document.addEventListener('drop', event => {
+            event.preventDefault();
+            byId('drop').classList.remove('over');
+            loadImage(event.dataTransfer.files[0]);
+        });
+
+        canvas.addEventListener('click', event => {
+            const pixel = pixelAt(event);
+            if (pixel && pixel.index !== TRANSPARENT) selectColor(pixel.index);
+        });
+
+        canvas.addEventListener('pointermove', showReadout);
+        canvas.addEventListener('pointerleave', () => byId('readout').textContent = '');
+        stage.addEventListener('scroll', drawGrid);
+        new ResizeObserver(drawGrid).observe(stage);
+        document.fonts.addEventListener('loadingdone', drawGrid);
+
+        byId('width').addEventListener('change', () => changeSize('width', 'height'));
+        byId('height').addEventListener('change', () => changeSize('height', 'width'));
+        byId('link').addEventListener('change', () => byId('link').checked && changeSize('width', 'height'));
+        byId('resize').addEventListener('change', rebuild);
+        byId('merge').addEventListener('input', () => byId('mergeValue').textContent = byId('merge').value);
+        byId('merge').addEventListener('change', rebuild);
+        byId('zoom').addEventListener('input', layoutStage);
+        byId('cellText').addEventListener('change', drawGrid);
+        byId('next').addEventListener('click', nextColor);
+        byId('showAll').addEventListener('click', () => selectColor(null));
+
+        byId('format').addEventListener('change', () => {
+            renderPalette();
+            drawGrid();
+        });
+    </script>
+</body>
+
+</html>
